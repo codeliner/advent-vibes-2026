@@ -8,6 +8,7 @@ import {initializeMessageFactory, messageFactory} from "@lib/message-factory/mes
 import {MachineClock} from "@lib/system-clock/machine-clock";
 import {CryptoUuidGenerator} from "@lib/uuid-generator/crypto-uuid-generator";
 import {validatePayload, getPayloadTypePath} from './validator.js';
+import {toKebab} from '../lib/helpers/registry-reader.js';
 
 // Support both ESM (tsx) and CJS (node) contexts
 const __filename = fileURLToPath(import.meta.url);
@@ -55,7 +56,9 @@ async function main() {
   }
   
   // Validate payload against TypeScript type
-  const payloadTypePath = getPayloadTypePath(domainPath, contextName, commandName);
+  // Convert PascalCase to kebab-case for file paths
+  const contextKebabCase = toKebab(contextName);
+  const payloadTypePath = getPayloadTypePath(domainPath, contextKebabCase, commandName);
   if (existsSync(payloadTypePath)) {
     try {
       validatePayload(payload, payloadTypePath);
@@ -70,7 +73,7 @@ async function main() {
   }
   
   // Load context module
-  const contextModulePath = join(domainPath, contextName, 'index.ts');
+  const contextModulePath = join(domainPath, contextKebabCase, 'index.ts');
   if (!existsSync(contextModulePath)) {
     console.error(`Context module not found: ${contextModulePath}`);
     process.exit(1);
