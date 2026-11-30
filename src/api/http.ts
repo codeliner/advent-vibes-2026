@@ -5,6 +5,7 @@ import { HeaderClock } from "@lib/system-clock/header-clock";
 import { CryptoUuidGenerator } from "@lib/uuid-generator/crypto-uuid-generator";
 import adventVibes from "../domain/advent-vibes/index.js";
 import { services, SERVICE_KEY_SYSTEM_CLOCK } from "../domain/advent-vibes/services.js";
+import {toPascalCase} from "../../bridge/naming";
 
 // ── Clock setup ────────────────────────────────────────────────────────────────
 // Replace the MachineClock in the service registry with a HeaderClock so that
@@ -68,6 +69,7 @@ function injectClock(req: http.IncomingMessage): void {
       return;
     }
   }
+
   // Fall back to wall clock if header is missing or invalid.
   headerClock.setNow(new Date());
 }
@@ -104,7 +106,7 @@ async function handleCalls(
   }
 
   const commandName = `${CONTEXT}.${type}`;
-  const command = messageFactory().makeCommand(commandName, data ?? {}, undefined);
+  const command = messageFactory().makeCommand(commandName, data ?? {}, {});
 
   try {
     await adventVibes.handle(command);
@@ -149,8 +151,8 @@ async function handleAsk(
     return;
   }
 
-  const queryName = `${CONTEXT}.${question}`;
-  const query = messageFactory().makeQuery(queryName, args ?? {}, undefined);
+  const queryName = `${CONTEXT}.${toPascalCase(question)}`;
+  const query = messageFactory().makeQuery(queryName, args ?? {}, {});
 
   try {
     const result = await adventVibes.resolve(query);
