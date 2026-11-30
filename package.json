@@ -28,12 +28,13 @@
     "app": "./bin/app.ts"
   },
   "scripts": {
+    "start": "tsx src/api/http.ts",
     "ts:check": "npx tsc --noEmit",
     "test": "vitest",
     "bridge": "tsx bridge/index.ts"
   },
   "devDependencies": {
-    "@types/node": "^20.14.0",
+    "@types/node": "^22.20.7",
     "tsx": "^4.7.0",
     "typescript": "^5.5.0",
     "vitest": "^5.1.0"
