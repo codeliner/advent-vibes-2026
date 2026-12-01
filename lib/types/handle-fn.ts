@@ -4,4 +4,4 @@ import {ServiceRegistry} from "@lib/types/service-registry";
 
 export type PrepareHandleFn<P extends MessagePayload = any, M extends MessageMeta = any> = (command: Command<P, M>, services: ServiceRegistry) => Promise<State>;
 
-export type HandleFn<P extends MessagePayload = any, M extends MessageMeta = any> = (command: Command<P, M>, state: State) => Event[];
+export type HandleFn<P extends MessagePayload = any, M extends MessageMeta = any> = (command: Command<P, M>, state: State) => Event[] | null | string;

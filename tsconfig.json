@@ -7,5 +7,6 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "target": "ES2020"
-  }
+  },
+  "exclude": ["node_modules", "blueprint"]
 }
