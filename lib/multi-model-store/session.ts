@@ -63,9 +63,9 @@ export type DeleteDocumentTask = {
 }
 
 export const isDeleteDocumentTask = (task: SessionTask): task is DeleteDocumentTask => {
-  return typeof (task as DeleteDocumentTask).collectionName !== undefined
-    && typeof (task as DeleteDocumentTask).docId !== undefined
-    && typeof (task as ChangeDocumentTask).type === undefined;
+  return typeof (task as DeleteDocumentTask).collectionName !== "undefined"
+    && typeof (task as DeleteDocumentTask).docId !== "undefined"
+    && typeof (task as ChangeDocumentTask).type === "undefined";
 }
 
 export type UpdateManyDocumentsTask = {
@@ -77,10 +77,10 @@ export type UpdateManyDocumentsTask = {
 }
 
 export const isUpdateManyDocumentsTask = (task: SessionTask): task is UpdateManyDocumentsTask => {
-  return typeof (task as UpdateManyDocumentsTask).collectionName !== undefined
-    && typeof (task as UpdateManyDocumentsTask).filter !== undefined
-    && typeof (task as UpdateManyDocumentsTask).docOrSubset !== undefined
-    && typeof (task as ChangeDocumentTask).type === undefined;
+  return typeof (task as UpdateManyDocumentsTask).collectionName !== "undefined"
+    && typeof (task as UpdateManyDocumentsTask).filter !== "undefined"
+    && typeof (task as UpdateManyDocumentsTask).docOrSubset !== "undefined"
+    && typeof (task as ChangeDocumentTask).type === "undefined";
 }
 
 export type DeleteManyDocumentsTask = {
@@ -89,10 +89,10 @@ export type DeleteManyDocumentsTask = {
 }
 
 export const isDeleteManyDocumentsTask = (task: SessionTask): task is DeleteManyDocumentsTask => {
-  return typeof (task as DeleteManyDocumentsTask).collectionName !== undefined
-    && typeof (task as DeleteManyDocumentsTask).filter !== undefined
-    && typeof (task as UpdateManyDocumentsTask).docOrSubset === undefined
-    && typeof (task as ChangeDocumentTask).type === undefined;
+  return typeof (task as DeleteManyDocumentsTask).collectionName !== "undefined"
+    && typeof (task as DeleteManyDocumentsTask).filter !== "undefined"
+    && typeof (task as UpdateManyDocumentsTask).docOrSubset === "undefined"
+    && typeof (task as ChangeDocumentTask).type === "undefined";
 }
 
 export class Session {
