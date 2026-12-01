@@ -3,6 +3,8 @@ import prepareKnock from "./commands/knock/prepare";
 import handleKnock from "./commands/knock/handle";
 import prepareStartParty from "./commands/start-party/prepare";
 import handleStartParty from "./commands/start-party/handle";
+import prepareCountMeIn from "./commands/count-me-in/prepare";
+import handleCountMeIn from "./commands/count-me-in/handle";
 
 export const commands: CommandRegistry = {
   // Register commands here
@@ -13,5 +15,9 @@ export const commands: CommandRegistry = {
   "AdventVibes.StartParty": {
     prepare: prepareStartParty,
     exec: handleStartParty
+  },
+  "AdventVibes.CountMeIn": {
+    prepare: prepareCountMeIn,
+    exec: handleCountMeIn
   },
 };

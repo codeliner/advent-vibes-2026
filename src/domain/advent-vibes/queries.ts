@@ -1,6 +1,7 @@
 import {QueryRegistry} from "@lib/types/query-registry";
 import resolveNow from "./information/now/resolve";
 import resolvePing from "./information/ping/resolve";
+import resolveWhoIsIn from "./information/who-is-in/resolve";
 
 export const queries: QueryRegistry = {
   // Register queries here
@@ -9,5 +10,8 @@ export const queries: QueryRegistry = {
   },
   "AdventVibes.Ping": {
     resolve: resolvePing,
+  },
+  "AdventVibes.WhoIsIn": {
+    resolve: resolveWhoIsIn,
   },
 };
