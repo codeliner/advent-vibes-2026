@@ -7,7 +7,7 @@ import {GuestSignedIn} from "./events/guest-signed-in";
 export default function handle(cmd: Command<Payload>, state: State): Event[] | string {
 
   if(!state.party) {
-    throw new Error('Party not started');
+    throw new Error('party-not-started');
   }
 
   if(state.guests.includes(cmd.payload.person)) {

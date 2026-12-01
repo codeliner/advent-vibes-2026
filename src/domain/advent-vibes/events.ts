@@ -1,9 +1,11 @@
 import {EventRegistry} from "@lib/types/event-registry";
 
-import preparePartyPartyStarted from "./information/party/projection/party-started/prepare";
 import prepareWhoIsInGuestSignedIn from "./information/who-is-in/projection/guest-signed-in/prepare";
-import applyPartyPartyStarted from "./information/party/projection/party-started/apply";
+import preparePartyPartyStarted from "./information/party/projection/party-started/prepare";
+import prepareWhoIsInGuestSignedOut from "./information/who-is-in/projection/guest-signed-out/prepare";
 import applyWhoIsInGuestSignedIn from "./information/who-is-in/projection/guest-signed-in/apply";
+import applyPartyPartyStarted from "./information/party/projection/party-started/apply";
+import applyWhoIsInGuestSignedOut from "./information/who-is-in/projection/guest-signed-out/apply";
 
 export const events: EventRegistry = {
   "AdventVibes.GuestSignedIn": {
@@ -14,6 +16,18 @@ export const events: EventRegistry = {
         addsTodoJob: false,
         prepare: prepareWhoIsInGuestSignedIn,
         exec: applyWhoIsInGuestSignedIn
+      }
+    ],
+    automate: []
+  },
+  "AdventVibes.GuestSignedOut": {
+    apply: [
+      {
+        information: "AdventVibes.WhoIsIn",
+        inline: true,
+        addsTodoJob: false,
+        prepare: prepareWhoIsInGuestSignedOut,
+        exec: applyWhoIsInGuestSignedOut
       }
     ],
     automate: []
