@@ -154,10 +154,10 @@ export function generateEvent(contextName: string, commandName: string, eventNam
   const eventEntry = `  "${eventFqcn}": {\n    apply: [],\n    automate: []\n  },`;
   
   // Insert before the closing brace
-  const closingBraceMatch = updatedEventsContent.match(/\};$/m);
-  if (closingBraceMatch) {
-    const insertPos = closingBraceMatch.index || 0;
-    updatedEventsContent = updatedEventsContent.slice(0, insertPos) + eventEntry + '\n' + updatedEventsContent.slice(insertPos);
+  const insertPos = updatedEventsContent.lastIndexOf('};');
+  if (insertPos !== -1) {
+    const before = ensureTrailingComma(updatedEventsContent.slice(0, insertPos));
+    updatedEventsContent = before + eventEntry + '\n' + updatedEventsContent.slice(insertPos);
   }
   
   writeFileSync(eventsFilePath, updatedEventsContent, 'utf-8');
@@ -165,4 +165,17 @@ export function generateEvent(contextName: string, commandName: string, eventNam
   
   console.log(`\n✓ Event "${eventFqcn}" generated successfully!`);
   console.log(`  Run "app list" to see the new event.`);
+}
+
+/**
+ * Make sure the last entry of the registry object literal ends with a comma,
+ * so a new entry can be appended. Leaves empty registries (`{` or only comments) untouched.
+ */
+function ensureTrailingComma(beforeClosingBrace: string): string {
+  const trimmed = beforeClosingBrace.replace(/\s+$/, '');
+  const trailingWhitespace = beforeClosingBrace.slice(trimmed.length);
+  if (trimmed.endsWith('}') || trimmed.endsWith(']')) {
+    return trimmed + ',' + trailingWhitespace;
+  }
+  return beforeClosingBrace;
 }
