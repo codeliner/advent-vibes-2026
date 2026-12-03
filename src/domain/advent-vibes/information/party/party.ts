@@ -1,6 +1,8 @@
 export const PARTY_COLLECTION = 'parties';
 
 export type Party = {
-  party: string;
-  name: string;
+  readonly party: string;
+  readonly name: string;
+  readonly capacity?: number;
+  readonly closesAt?: string;
 } /* Define readonly type of information */

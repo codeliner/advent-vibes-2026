@@ -1,13 +1,27 @@
 import {EventRegistry} from "@lib/types/event-registry";
 
 import prepareWhoIsInGuestSignedIn from "./information/who-is-in/projection/guest-signed-in/prepare";
-import preparePartyPartyStarted from "./information/party/projection/party-started/prepare";
 import prepareWhoIsInGuestSignedOut from "./information/who-is-in/projection/guest-signed-out/prepare";
+import preparePartyPartyStarted from "./information/party/projection/party-started/prepare";
+import preparePartyEntryRulesSet from "./information/party/projection/entry-rules-set/prepare";
 import applyWhoIsInGuestSignedIn from "./information/who-is-in/projection/guest-signed-in/apply";
-import applyPartyPartyStarted from "./information/party/projection/party-started/apply";
 import applyWhoIsInGuestSignedOut from "./information/who-is-in/projection/guest-signed-out/apply";
+import applyPartyPartyStarted from "./information/party/projection/party-started/apply";
+import applyPartyEntryRulesSet from "./information/party/projection/entry-rules-set/apply";
 
 export const events: EventRegistry = {
+  "AdventVibes.EntryRulesSet": {
+    apply: [
+      {
+        information: "AdventVibes.Party",
+        inline: true,
+        addsTodoJob: false,
+        prepare: preparePartyEntryRulesSet,
+        exec: applyPartyEntryRulesSet
+      }
+    ],
+    automate: []
+  },
   "AdventVibes.GuestSignedIn": {
     apply: [
       {
@@ -47,9 +61,5 @@ export const events: EventRegistry = {
   "AdventVibes.SantaKnocked": {
     apply: [],
     automate: []
-  },
-  "AdventVibes.EntryRulesSet": {
-    apply: [],
-    automate: []
-  },
+  }
 };
