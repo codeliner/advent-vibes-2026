@@ -1,5 +1,16 @@
+export type SignedInGuest = {
+  readonly person: string;
+  /** createdAt of the first GuestSignedIn of this person */
+  readonly firstYesAt: string;
+  /** true if the person's latest event is GuestSignedOut (changed their mind) */
+  readonly signedOut: boolean;
+}
+
 export type State = {
-  // Define readonly state properties needed for apply() in addition to the event properties
-  // In most cases, the state will be empty as the event properties are sufficient to update the information
-  // But sometimes you need to load the currently stored information and perform a replace in appy()
+  /**
+   * Everyone who ever signed in to the party, signed-out guests included.
+   * Ordered by firstYesAt (first sign-in first).
+   * Empty if the entry rules are not set for the first time (nothing to build).
+   */
+  readonly guests: ReadonlyArray<SignedInGuest>;
 }
