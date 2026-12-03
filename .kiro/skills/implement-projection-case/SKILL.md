@@ -56,6 +56,7 @@ Write down in your own words: what is one document, what identifies it, which pr
   - `lib/multi-model-store/task-factories.ts`: `insertDocument`, `upsertDocument`, `updateDocument` (partial), `replaceDocument`, `deleteDocument`, `updateManyDocuments(filter)`, `deleteManyDocuments(filter)`.
   - `lib/multi-model-store/session.ts`: task types and execution order on commit (inserts, upserts, updates, updateMany, replaces, deletes, deleteMany; appends first). **Order within one kind is preserved, across kinds it is fixed**, so do not rely on "insert then update" interleaving.
   - `lib/document-store/document-store.ts` + `lib/document-store/filter/*` for `findDocs`/filters (needed in prepare or resolve).
+    `findDocs(collection, filter, skip?, limit?, orderBy?)` sorts and limits **in the store**: `orderBy = [{prop: 'firstYesAt', sort: 'asc'}]`. `countDocs(collection, filter)` counts without loading.
 
 ### 3. Choose the storage design
 
@@ -91,6 +92,7 @@ Take the schema from the Information `details` and the YAML example. Properties 
 
 If prepare is needed:
 - Use `services.get<DocumentStore>(SERVICE_KEY_DOCUMENT_STORE)` (`getDoc`, `findDocs`) or `services.get<EventStore>(SERVICE_KEY_EVENT_STORE)`.
+- **Let the store filter, sort and limit.** For "the first/oldest/latest X" use `findDocs(..., filter, 0, 1, [{prop, sort}])`, for "how many" use `countDocs`. Do not iterate all documents and compare/sort in JS.
 - Return **derived facts**, not raw dumps. State is `readonly`, each non-obvious field documented (what empty/undefined means).
 - Return early with an empty state when the event is not relevant for this case (e.g. a branch apply ignores), so no needless reads happen.
 - No decisions about the information here beyond gathering and folding facts.
@@ -155,6 +157,7 @@ Do not run `npx app handle ...` as a smoke test unless the user agrees: it write
 
 ## Anti-patterns
 
+- Loading all matching documents in prepare to find the min/max/first/count by hand instead of `orderBy` + `limit` / `countDocs`.
 - Hand-creating projection files or editing `events.ts`.
 - Reading stores or calling `Date.now()` in `apply.ts`.
 - Writing in `prepare.ts` or returning tasks from it.

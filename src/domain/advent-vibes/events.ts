@@ -5,12 +5,14 @@ import prepareGuestListEntryRulesSet from "./information/guest-list/projection/e
 import prepareWhoIsInGuestSignedIn from "./information/who-is-in/projection/guest-signed-in/prepare";
 import prepareGuestListGuestSignedIn from "./information/guest-list/projection/guest-signed-in/prepare";
 import prepareWhoIsInGuestSignedOut from "./information/who-is-in/projection/guest-signed-out/prepare";
+import prepareGuestListGuestSignedOut from "./information/guest-list/projection/guest-signed-out/prepare";
 import preparePartyPartyStarted from "./information/party/projection/party-started/prepare";
 import applyPartyEntryRulesSet from "./information/party/projection/entry-rules-set/apply";
 import applyGuestListEntryRulesSet from "./information/guest-list/projection/entry-rules-set/apply";
 import applyWhoIsInGuestSignedIn from "./information/who-is-in/projection/guest-signed-in/apply";
 import applyGuestListGuestSignedIn from "./information/guest-list/projection/guest-signed-in/apply";
 import applyWhoIsInGuestSignedOut from "./information/who-is-in/projection/guest-signed-out/apply";
+import applyGuestListGuestSignedOut from "./information/guest-list/projection/guest-signed-out/apply";
 import applyPartyPartyStarted from "./information/party/projection/party-started/apply";
 
 export const events: EventRegistry = {
@@ -60,6 +62,13 @@ export const events: EventRegistry = {
         addsTodoJob: false,
         prepare: prepareWhoIsInGuestSignedOut,
         exec: applyWhoIsInGuestSignedOut
+      },
+      {
+        information: "AdventVibes.GuestList",
+        inline: true,
+        addsTodoJob: false,
+        prepare: prepareGuestListGuestSignedOut,
+        exec: applyGuestListGuestSignedOut
       }
     ],
     automate: []
