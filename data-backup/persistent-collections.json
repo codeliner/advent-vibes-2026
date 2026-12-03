@@ -1,0 +1,262 @@
+{
+  "documents": {
+    "parties": {
+      "test-party": {
+        "doc": {
+          "party": "test-party",
+          "name": "Test Party"
+        },
+        "version": 1
+      },
+      "p1": {
+        "doc": {
+          "party": "p1",
+          "name": "Santa's Christmas Eve party"
+        },
+        "version": 1
+      }
+    },
+    "who_is_in": {
+      "test-party-alice": {
+        "doc": {
+          "person": "alice",
+          "party": "test-party"
+        },
+        "version": 1
+      },
+      "test-party-bob": {
+        "doc": {
+          "person": "bob",
+          "party": "test-party"
+        },
+        "version": 1
+      },
+      "p1-margit": {
+        "doc": {
+          "person": "margit",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-vera": {
+        "doc": {
+          "person": "vera",
+          "party": "p1",
+          "via": "margit"
+        },
+        "version": 1
+      },
+      "p1-ola": {
+        "doc": {
+          "person": "ola",
+          "party": "p1",
+          "via": "margit"
+        },
+        "version": 1
+      },
+      "p1-maja": {
+        "doc": {
+          "person": "maja",
+          "party": "p1",
+          "via": "margit"
+        },
+        "version": 1
+      },
+      "p1-folke": {
+        "doc": {
+          "person": "folke",
+          "party": "p1",
+          "via": "vera"
+        },
+        "version": 1
+      },
+      "p1-greta": {
+        "doc": {
+          "person": "greta",
+          "party": "p1",
+          "via": "folke"
+        },
+        "version": 1
+      },
+      "p1-ragnar": {
+        "doc": {
+          "person": "ragnar",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-astrid": {
+        "doc": {
+          "person": "astrid",
+          "party": "p1",
+          "via": "greta"
+        },
+        "version": 1
+      },
+      "p1-stina": {
+        "doc": {
+          "person": "stina",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-tage": {
+        "doc": {
+          "person": "tage",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-lars": {
+        "doc": {
+          "person": "lars",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-yngve": {
+        "doc": {
+          "person": "yngve",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-hampus": {
+        "doc": {
+          "person": "hampus",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-sixten": {
+        "doc": {
+          "person": "sixten",
+          "party": "p1",
+          "via": "hampus"
+        },
+        "version": 1
+      },
+      "p1-filip": {
+        "doc": {
+          "person": "filip",
+          "party": "p1",
+          "via": "hampus"
+        },
+        "version": 1
+      },
+      "p1-kajsa": {
+        "doc": {
+          "person": "kajsa",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-klara": {
+        "doc": {
+          "person": "klara",
+          "party": "p1",
+          "via": "kajsa"
+        },
+        "version": 1
+      },
+      "p1-britta": {
+        "doc": {
+          "person": "britta",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-per": {
+        "doc": {
+          "person": "per",
+          "party": "p1",
+          "via": "britta"
+        },
+        "version": 1
+      },
+      "p1-ulla": {
+        "doc": {
+          "person": "ulla",
+          "party": "p1",
+          "via": "britta"
+        },
+        "version": 1
+      },
+      "p1-doris": {
+        "doc": {
+          "person": "doris",
+          "party": "p1",
+          "via": "britta"
+        },
+        "version": 1
+      },
+      "p1-enok": {
+        "doc": {
+          "person": "enok",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-henrik": {
+        "doc": {
+          "person": "henrik",
+          "party": "p1",
+          "via": "enok"
+        },
+        "version": 1
+      },
+      "p1-sigrid": {
+        "doc": {
+          "person": "sigrid",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-evert": {
+        "doc": {
+          "person": "evert",
+          "party": "p1",
+          "via": "sigrid"
+        },
+        "version": 1
+      },
+      "p1-cleo": {
+        "doc": {
+          "person": "cleo",
+          "party": "p1",
+          "via": "sigrid"
+        },
+        "version": 1
+      },
+      "p1-hilda": {
+        "doc": {
+          "person": "hilda",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-birgit": {
+        "doc": {
+          "person": "birgit",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-disa": {
+        "doc": {
+          "person": "disa",
+          "party": "p1"
+        },
+        "version": 1
+      },
+      "p1-johan": {
+        "doc": {
+          "person": "johan",
+          "party": "p1"
+        },
+        "version": 1
+      }
+    }
+  },
+  "sequences": {}
+}

@@ -7,6 +7,8 @@ import prepareCountMeIn from "./commands/count-me-in/prepare";
 import handleCountMeIn from "./commands/count-me-in/handle";
 import prepareChangeMyMind from "./commands/change-my-mind/prepare";
 import handleChangeMyMind from "./commands/change-my-mind/handle";
+import prepareSetEntryRules from "./commands/set-entry-rules/prepare";
+import handleSetEntryRules from "./commands/set-entry-rules/handle";
 
 export const commands: CommandRegistry = {
   // Register commands here
@@ -25,5 +27,9 @@ export const commands: CommandRegistry = {
   "AdventVibes.ChangeMyMind": {
     prepare: prepareChangeMyMind,
     exec: handleChangeMyMind
+  },
+  "AdventVibes.SetEntryRules": {
+    prepare: prepareSetEntryRules,
+    exec: handleSetEntryRules
   },
 };

@@ -1,0 +1,502 @@
+{
+  "streams": {
+    "advent_vibes_stream": [
+      {
+        "uuid": "1fc07e52-c415-4b77-866c-08b9d39532e1",
+        "type": "event",
+        "createdAt": "2026-12-01T22:48:00.000Z",
+        "name": "AdventVibes.PartyStarted",
+        "payload": {
+          "party": "test-party",
+          "name": "Test Party"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "87f1c67a-b788-4572-816e-373b36a06673",
+        "type": "event",
+        "createdAt": "2026-12-01T22:48:01.000Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "alice",
+          "party": "test-party"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "67fd66ba-c942-4bc6-a36d-96c2ad5e17c6",
+        "type": "event",
+        "createdAt": "2026-12-01T22:48:02.000Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "bob",
+          "party": "test-party"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "ea1bbdd3-4ac0-41aa-98be-b82d48fb6bc9",
+        "type": "event",
+        "createdAt": "2026-11-30T08:00:00.000Z",
+        "name": "AdventVibes.SantaKnocked",
+        "payload": {},
+        "meta": {}
+      },
+      {
+        "uuid": "0d8d2827-c0ad-4cd3-88ca-f13398bae32e",
+        "type": "event",
+        "createdAt": "2026-11-30T08:00:00.000Z",
+        "name": "AdventVibes.SantaKnocked",
+        "payload": {},
+        "meta": {}
+      },
+      {
+        "uuid": "89ba8494-f796-4983-b0ad-abaed7747032",
+        "type": "event",
+        "createdAt": "2026-11-30T08:06:35.469Z",
+        "name": "AdventVibes.PartyStarted",
+        "payload": {
+          "party": "p1",
+          "name": "Santa's Christmas Eve party"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "c9396a8f-ae13-4f04-a475-cad47e52df0d",
+        "type": "event",
+        "createdAt": "2026-11-30T09:04:29.934Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "margit",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "ef3aab1b-05ea-46dc-911e-0958cee95ccb",
+        "type": "event",
+        "createdAt": "2026-11-30T09:10:22.515Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "vera",
+          "party": "p1",
+          "via": "margit"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "08c6bf1d-b246-42dd-b8d0-236fafc0c834",
+        "type": "event",
+        "createdAt": "2026-11-30T09:12:06.933Z",
+        "name": "AdventVibes.GuestSignedOut",
+        "payload": {
+          "person": "vera",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "b6f266b6-8891-467d-99c5-45c98961a078",
+        "type": "event",
+        "createdAt": "2026-11-30T09:19:36.471Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "vera",
+          "party": "p1",
+          "via": "margit"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "c568fa21-db97-43ca-95b6-65da37a42ff0",
+        "type": "event",
+        "createdAt": "2026-11-30T09:23:00.636Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "ola",
+          "party": "p1",
+          "via": "margit"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "06931c89-dfc9-43ec-83e6-9f68a801d756",
+        "type": "event",
+        "createdAt": "2026-11-30T09:27:49.851Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "maja",
+          "party": "p1",
+          "via": "margit"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "c171a5a4-33a5-469e-8be1-e616ec66756a",
+        "type": "event",
+        "createdAt": "2026-11-30T09:30:52.890Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "folke",
+          "party": "p1",
+          "via": "vera"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "871b2bb4-9ab2-4b4a-a8af-7eed09f627a2",
+        "type": "event",
+        "createdAt": "2026-11-30T09:38:04.764Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "greta",
+          "party": "p1",
+          "via": "folke"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "e030ba8b-45af-46fa-bf89-0fcad45dbb94",
+        "type": "event",
+        "createdAt": "2026-11-30T09:42:53.902Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "ragnar",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "10a43d09-16fd-4e3c-8b1c-9865bf0cf0cf",
+        "type": "event",
+        "createdAt": "2026-11-30T09:48:32.413Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "astrid",
+          "party": "p1",
+          "via": "greta"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "8c442d7f-3525-4c50-b15f-9ac8133a56e0",
+        "type": "event",
+        "createdAt": "2026-11-30T09:50:39.062Z",
+        "name": "AdventVibes.GuestSignedOut",
+        "payload": {
+          "person": "astrid",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "1a22e725-107d-4b56-a786-4776175b481a",
+        "type": "event",
+        "createdAt": "2026-11-30T09:52:30.557Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "astrid",
+          "party": "p1",
+          "via": "greta"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "a6f730d4-9e2e-4c88-9693-126279ec2617",
+        "type": "event",
+        "createdAt": "2026-11-30T09:57:57.046Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "stina",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "ddbeb53d-c416-4ac9-b093-914c7f084a11",
+        "type": "event",
+        "createdAt": "2026-11-30T09:59:18.107Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "tage",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "fe04642d-1946-454f-9463-e8a2ffa11b1a",
+        "type": "event",
+        "createdAt": "2026-11-30T10:06:17.701Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "otto",
+          "party": "p1",
+          "via": "tage"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "5b1cb487-eacd-4e2b-a9d4-7e410fda1b9e",
+        "type": "event",
+        "createdAt": "2026-11-30T10:14:01.388Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "lars",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "470a2a67-af04-4f8d-9b17-531fe4367484",
+        "type": "event",
+        "createdAt": "2026-11-30T10:20:32.039Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "kalle",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "a0d41f1c-6040-4c42-9940-d94e3860b7ca",
+        "type": "event",
+        "createdAt": "2026-11-30T10:27:29.484Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "yngve",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "cbbd3910-198c-45f8-bf0b-604877cf9d90",
+        "type": "event",
+        "createdAt": "2026-11-30T10:28:34.287Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "hampus",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "a520f7d9-f86f-47d7-9440-47dedf7053fd",
+        "type": "event",
+        "createdAt": "2026-11-30T10:30:32.337Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "sixten",
+          "party": "p1",
+          "via": "hampus"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "32973f42-dd40-4977-a75f-e833195ed8a5",
+        "type": "event",
+        "createdAt": "2026-11-30T10:37:15.526Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "filip",
+          "party": "p1",
+          "via": "hampus"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "374715d9-1153-4ff0-bc1e-4d4198ed00ec",
+        "type": "event",
+        "createdAt": "2026-11-30T10:44:03.437Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "kajsa",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "d49c9e57-2b6b-4fe7-8038-4ecb3ed5267c",
+        "type": "event",
+        "createdAt": "2026-11-30T10:50:17.977Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "klara",
+          "party": "p1",
+          "via": "kajsa"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "e977ea03-c82d-46f7-8e35-e081c6580cc9",
+        "type": "event",
+        "createdAt": "2026-11-30T10:51:40.916Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "britta",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "d732ace9-6916-46e1-bfb4-1d92b6d322fc",
+        "type": "event",
+        "createdAt": "2026-11-30T10:57:22.158Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "per",
+          "party": "p1",
+          "via": "britta"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "070345a0-014e-449f-b512-25515cf2b861",
+        "type": "event",
+        "createdAt": "2026-11-30T11:01:57.391Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "ulla",
+          "party": "p1",
+          "via": "britta"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "b311f7ae-4560-4ea2-8c24-e27fd82c0f60",
+        "type": "event",
+        "createdAt": "2026-11-30T11:04:25.127Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "doris",
+          "party": "p1",
+          "via": "britta"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "38f4889b-62aa-4dcc-8462-bf45134a59bb",
+        "type": "event",
+        "createdAt": "2026-11-30T11:06:16.729Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "enok",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "140f561b-0a3a-4dde-a1fb-6b0fe32e428b",
+        "type": "event",
+        "createdAt": "2026-11-30T11:10:13.588Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "henrik",
+          "party": "p1",
+          "via": "enok"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "fdb5ecec-53bf-42b9-9780-ef07fb076999",
+        "type": "event",
+        "createdAt": "2026-11-30T11:16:05.091Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "sigrid",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "b08cbaf3-f09d-44c4-89b9-1fcc0951d85c",
+        "type": "event",
+        "createdAt": "2026-11-30T11:21:35.918Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "evert",
+          "party": "p1",
+          "via": "sigrid"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "72ac5069-1d21-44ba-a94d-59e389bac0a4",
+        "type": "event",
+        "createdAt": "2026-11-30T11:25:54.408Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "cleo",
+          "party": "p1",
+          "via": "sigrid"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "d07eb86c-f9ab-4bed-89d2-ece4cd91fe29",
+        "type": "event",
+        "createdAt": "2026-11-30T11:29:50.166Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "hilda",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "668a8bd3-ad56-4a2d-afda-30b4fef09eca",
+        "type": "event",
+        "createdAt": "2026-11-30T11:37:43.206Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "birgit",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "8172b394-0f73-4161-854e-4dbf83523ca3",
+        "type": "event",
+        "createdAt": "2026-11-30T11:44:23.992Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "disa",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "a8199b96-dc31-452f-9f28-e9548f3ed3c6",
+        "type": "event",
+        "createdAt": "2026-11-30T11:47:23.139Z",
+        "name": "AdventVibes.GuestSignedIn",
+        "payload": {
+          "person": "johan",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "8e79bc8f-a863-4b24-8240-be8abf05fd37",
+        "type": "event",
+        "createdAt": "2026-11-30T11:56:47.672Z",
+        "name": "AdventVibes.GuestSignedOut",
+        "payload": {
+          "person": "kalle",
+          "party": "p1"
+        },
+        "meta": {}
+      },
+      {
+        "uuid": "0a2d4fb5-630c-43d1-b89f-d202553d783d",
+        "type": "event",
+        "createdAt": "2026-11-30T12:08:36.767Z",
+        "name": "AdventVibes.GuestSignedOut",
+        "payload": {
+          "person": "otto",
+          "party": "p1"
+        },
+        "meta": {}
+      }
+    ]
+  }
+}

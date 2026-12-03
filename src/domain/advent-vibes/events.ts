@@ -47,5 +47,9 @@ export const events: EventRegistry = {
   "AdventVibes.SantaKnocked": {
     apply: [],
     automate: []
-  }
+  },
+  "AdventVibes.EntryRulesSet": {
+    apply: [],
+    automate: []
+  },
 };
