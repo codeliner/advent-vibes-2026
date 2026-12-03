@@ -5,7 +5,6 @@ import {ServiceRegistry} from "@lib/types/service-registry";
 import {EventStore} from "@lib/event-store/event-store";
 import {SERVICE_KEY_EVENT_STORE} from "../../services";
 import {PartyStarted} from "../start-party/events/party-started";
-import {GuestSignedIn} from "../count-me-in/events/guest-signed-in";
 import {MatchOperator} from "@lib/event-store/event-matcher";
 import {EntryRulesSet} from "./events/entry-rules-set";
 
@@ -39,7 +38,7 @@ export default async function prepare(cmd: Command<Payload>, services: ServiceRe
         state.party = e.payload.party;
         break;
       case 'AdventVibes.EntryRulesSet':
-        state.capacity = (e.payload as EntryRulesSet).newCapacity;
+        state.capacity = e.payload.newCapacity;
         break;
     }
   }

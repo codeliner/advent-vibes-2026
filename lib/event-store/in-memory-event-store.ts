@@ -158,8 +158,8 @@ export class InMemoryEventStore implements EventStore {
     return true;
   }
 
-  public async load<P extends MessagePayload = any, M extends MessageMeta= any>(streamName: string, eventMatcher?: EventMatcher, fromEventId?: string, limit?: number, reverse?: boolean): Promise<AsyncIterable<Event<P,M>>> {
-    return new Promise<AsyncIterable<Event>>(resolve => {
+  public async load<E extends Event = Event>(streamName: string, eventMatcher?: EventMatcher, fromEventId?: string, limit?: number, reverse?: boolean): Promise<AsyncIterable<E>> {
+    return new Promise<AsyncIterable<E>>(resolve => {
 
       if(!this.streams.hasOwnProperty(streamName)) {
         this.streams[streamName] = [];
@@ -194,7 +194,7 @@ export class InMemoryEventStore implements EventStore {
         }
       }
 
-      resolve(iter());
+      resolve(iter() as AsyncIterable<E>);
     });
   }
 

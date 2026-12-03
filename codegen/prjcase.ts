@@ -168,12 +168,9 @@ export function generateProjectionCase(contextName: string, informationName: str
   const applyPath = join(targetEventDir, 'apply.ts');
   if (existsSync(applyPath)) {
     let content = readFileSync(applyPath, 'utf-8');
-    // Replace the import statement for the event
-    // Pattern: from "../../../../commands/__command__/events/__event__";
     content = content.replace(/from "\.\.\/\.\.\/\.\.\/\.\.\/commands\/__command__\/events\/__event__";/g, `from "${importPath}";`);
     content = content.replace(/{__Event__}/g, `{${importEventName}}`);
-    // Replace event type in function signature
-    content = content.replace(/event: Event<__Event__>/g, `event: Event<${importEventName}>`);
+    content = content.replace(/event: __Event__/g, `event: ${importEventName}`);
     writeFileSync(applyPath, content, 'utf-8');
     console.log(`  ✓ Updated: apply.ts`);
   }
@@ -182,11 +179,9 @@ export function generateProjectionCase(contextName: string, informationName: str
   const preparePath = join(targetEventDir, 'prepare.ts');
   if (existsSync(preparePath)) {
     let content = readFileSync(preparePath, 'utf-8');
-    // Replace the import statement for the event
     content = content.replace(/from "\.\.\/\.\.\/\.\.\/\.\.\/commands\/__command__\/events\/__event__";/g, `from "${importPath}";`);
     content = content.replace(/{__Event__}/g, `{${importEventName}}`);
-    // Replace event type in function signature
-    content = content.replace(/event: Event<__Event__>/g, `event: Event<${importEventName}>`);
+    content = content.replace(/event: __Event__/g, `event: ${importEventName}`);
     writeFileSync(preparePath, content, 'utf-8');
     console.log(`  ✓ Updated: prepare.ts`);
   }

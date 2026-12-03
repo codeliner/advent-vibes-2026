@@ -141,6 +141,7 @@ export function generateEvent(contextName: string, commandName: string, eventNam
   
   // Update content: Replace __Event__ with PascalCase event name (without context)
   let content = readFileSync(targetEventFile, 'utf-8');
+  content = content.replace(/__Context__/g, contextName);
   content = content.replace(/__Event__/g, eventShortName);
   writeFileSync(targetEventFile, content, 'utf-8');
   console.log(`  ✓ Updated: ${eventKebabCase}.ts with event name`);

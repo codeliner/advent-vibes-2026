@@ -185,11 +185,9 @@ export function generateOn(contextName: string, eventName: string, automationNam
   const onPath = join(targetAutomationDir, 'on.ts');
   if (existsSync(onPath)) {
     let content = readFileSync(onPath, 'utf-8');
-    // Replace the import statement for the event using string replace
     content = content.replace('../commands/__command__/events/__event__', `../commands/${commandKebabCase}/events/${eventKebabCase}`);
     content = content.replace(/{__Event__}/g, `{${importEventName}}`);
-    // Replace event type in function signature
-    content = content.replace(/event: Event<__Event__>/g, `event: Event<${importEventName}>`);
+    content = content.replace(/event: __Event__/g, `event: ${importEventName}`);
     writeFileSync(onPath, content, 'utf-8');
     console.log(`  ✓ Updated: on.ts`);
   }
@@ -198,11 +196,9 @@ export function generateOn(contextName: string, eventName: string, automationNam
   const preparePath = join(targetAutomationDir, 'prepare.ts');
   if (existsSync(preparePath)) {
     let content = readFileSync(preparePath, 'utf-8');
-    // Replace the import statement for the event using string replace
     content = content.replace('../commands/__command__/events/__event__', `../commands/${commandKebabCase}/events/${eventKebabCase}`);
     content = content.replace(/{__Event__}/g, `{${importEventName}}`);
-    // Replace event type in function signature
-    content = content.replace(/event: Event<__Event__>/g, `event: Event<${importEventName}>`);
+    content = content.replace(/event: __Event__/g, `event: ${importEventName}`);
     writeFileSync(preparePath, content, 'utf-8');
     console.log(`  ✓ Updated: prepare.ts`);
   }

@@ -1,4 +1,4 @@
-import {Command, Event} from "@lib/types/message";
+import {Command} from "@lib/types/message";
 import {Payload} from "./payload";
 import {State} from "./state";
 import {messageFactory} from "@lib/message-factory/message-factory";
@@ -17,7 +17,7 @@ export default function handle(cmd: Command<Payload>, state: State): ReturnType<
 
   return {
     events: [
-      messageFactory().makeEvent<GuestSignedIn>(
+      messageFactory().makeEvent<GuestSignedIn['payload']>(
         "AdventVibes.GuestSignedIn",
         cmd.payload,
         cmd.meta

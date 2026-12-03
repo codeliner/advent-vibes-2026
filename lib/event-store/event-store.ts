@@ -50,7 +50,7 @@ export interface EventStore {
     createStream: (streamName: string, type?: StreamType) => Promise<boolean>;
     deleteStream: (streamName: string) => Promise<boolean>;
     appendTo: (streamName: string, events: Event[], eventMatcher?: EventMatcher, expectedVersion?: number, doNotPublish?: boolean) => Promise<boolean>;
-    load: <P extends MessagePayload = any, M extends MessageMeta = any>(streamName: string, eventMatcher?: EventMatcher, fromEventId?: string, limit?: number, reverse?: boolean) => Promise<AsyncIterable<Event<P,M>>>;
+    load: <E extends Event = Event>(streamName: string, eventMatcher?: EventMatcher, fromEventId?: string, limit?: number, reverse?: boolean) => Promise<AsyncIterable<E>>;
     delete: (streamName: string, eventMatcher: EventMatcher) => Promise<number>;
     attachAppendToListener: (listener: AppendToListener) => void;
     detachAppendToListener: (listener: AppendToListener) => void;

@@ -1,4 +1,4 @@
-import {Command, Event} from "@lib/types/message";
+import {Command} from "@lib/types/message";
 import {Payload} from "./payload";
 import {State} from "./state";
 import {ServiceRegistry} from "@lib/types/service-registry";
@@ -12,14 +12,9 @@ import {GuestSignedOut} from "../change-my-mind/events/guest-signed-out";
 export default async function prepare(cmd: Command<Payload>, services: ServiceRegistry): Promise<State> {
   const es = services.get<EventStore>(SERVICE_KEY_EVENT_STORE);
 
-  const events = await es.load<PartyStarted | GuestSignedIn>(
+  const events = await es.load<PartyStarted | GuestSignedIn | GuestSignedOut>(
     'advent_vibes_stream',
     {
-      '$eventName': {
-        evtProp: "name",
-        val: ['AdventVibes.PartyStarted', 'AdventVibes.GuestSignedIn', 'AdventVibes.GuestSignedOut'],
-        op: MatchOperator.EQ
-      },
       'party': {
         evtProp: "payload",
         val: cmd.payload.party,
@@ -37,9 +32,9 @@ export default async function prepare(cmd: Command<Payload>, services: ServiceRe
     if (e.name === 'AdventVibes.PartyStarted') {
       state.party = e.payload.party;
     } else if (e.name === 'AdventVibes.GuestSignedIn') {
-      state.guests.push((e as Event<GuestSignedIn>).payload.person);
+      state.guests.push(e.payload.person);
     } else if (e.name === 'AdventVibes.GuestSignedOut') {
-      state.guests = state.guests.filter(g => g !== (e as Event<GuestSignedOut>).payload.person);
+      state.guests = state.guests.filter(g => g !== e.payload.person);
     }
   }
 
