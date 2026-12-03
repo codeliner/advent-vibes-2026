@@ -17,8 +17,10 @@ import {Payload} from './payload';
 // Test infrastructure
 // ---------------------------------------------------------------------------
 
-class FixedClock implements SystemClock {
-  now(): Date { return new Date('2026-12-01T18:00:00.000Z'); }
+// Every call is one minute later: events get distinct createdAt, so firstYesAt ordering is testable
+class TickingClock implements SystemClock {
+  private tick = 0;
+  now(): Date { return new Date(Date.parse('2026-12-01T18:00:00.000Z') + (this.tick++) * 60_000); }
 }
 
 let counter = 0;
@@ -27,7 +29,7 @@ class CounterUuidGenerator implements UuidGenerator {
 }
 
 beforeAll(() => {
-  initializeMessageFactory(new FixedClock(), new CounterUuidGenerator());
+  initializeMessageFactory(new TickingClock(), new CounterUuidGenerator());
 });
 
 function makeCmd(party: string, person: string): Command<Payload> {
@@ -207,5 +209,147 @@ describe('prepare — Person already on the guest list', () => {
     const state = await prepare(makeCmd('p1', 'astrid'), services);
 
     expect(state.existingSlot).toBe('taken');
+  });
+});
+
+
+// ---------------------------------------------------------------------------
+// Guest comes back (slice "Guest comes back")
+// ---------------------------------------------------------------------------
+
+const partyStarted = () => messageFactory().makeNamedEvent<PartyStarted>(
+  'AdventVibes.PartyStarted',
+  {party: 'p1', name: "Santa's Christmas Eve Party"},
+  {}
+);
+const rulesSet = (newCapacity: number, oldCapacity?: number) => messageFactory().makeNamedEvent<EntryRulesSet>(
+  'AdventVibes.EntryRulesSet',
+  {party: 'p1', oldCapacity, newCapacity, closesAt: '2026-12-24T20:00:00Z'},
+  {}
+);
+const signedIn = (person: string, partySlot?: GuestSignedIn['payload']['partySlot']) => messageFactory().makeNamedEvent<GuestSignedIn>(
+  'AdventVibes.GuestSignedIn',
+  {party: 'p1', person, ...(partySlot ? {partySlot} : {})},
+  {}
+);
+const signedOut = (person: string) => messageFactory().makeNamedEvent(
+  'AdventVibes.GuestSignedOut',
+  {party: 'p1', person},
+  {}
+);
+
+describe('prepare — Guest comes back, party without entry rules', () => {
+  it('is not on the list anymore and no slot is taken', async () => {
+    const {services} = await makeSeededEventStore(ADVENT_VIBES_STREAM, [
+      partyStarted(), signedIn('astrid', 'nolimit'), signedOut('astrid'),
+    ], SERVICE_KEY_EVENT_STORE);
+
+    const state = await prepare(makeCmd('p1', 'astrid'), services);
+
+    expect(state.existingSlot).toBeUndefined();
+    expect(state.capacity).toBeNull();
+    expect(state.takenSlots).toBe(0);
+  });
+});
+
+describe('prepare — Guest comes back, her slot is still available', () => {
+  it('reports one free slot out of two', async () => {
+    const {services} = await makeSeededEventStore(ADVENT_VIBES_STREAM, [
+      partyStarted(), rulesSet(2), signedIn('astrid', 'taken'), signedOut('astrid'),
+    ], SERVICE_KEY_EVENT_STORE);
+
+    const state = await prepare(makeCmd('p1', 'astrid'), services);
+
+    expect(state.existingSlot).toBeUndefined();
+    expect(state.capacity).toBe(2);
+    expect(state.takenSlots).toBe(0);
+  });
+});
+
+describe('prepare — Guest comes back, her slot went to the waitlist', () => {
+  it('gives the released slot to the first waiting guest', async () => {
+    const {services} = await makeSeededEventStore(ADVENT_VIBES_STREAM, [
+      partyStarted(), rulesSet(2),
+      signedIn('astrid', 'taken'), signedIn('bernd', 'taken'), signedIn('paul', 'waiting'),
+      signedOut('astrid'),
+    ], SERVICE_KEY_EVENT_STORE);
+
+    const state = await prepare(makeCmd('p1', 'astrid'), services);
+
+    // bernd + paul (promoted)
+    expect(state.takenSlots).toBe(2);
+    expect(state.existingSlot).toBeUndefined();
+  });
+
+  it('promotes the waiting guest with the earliest firstYesAt', async () => {
+    const {services} = await makeSeededEventStore(ADVENT_VIBES_STREAM, [
+      partyStarted(), rulesSet(1),
+      signedIn('astrid', 'taken'), signedIn('paul', 'waiting'), signedIn('bernd', 'waiting'),
+      signedOut('astrid'),
+    ], SERVICE_KEY_EVENT_STORE);
+
+    // paul signed in before bernd -> paul got the slot, so bernd is still waiting
+    expect((await prepare(makeCmd('p1', 'paul'), services)).existingSlot).toBe('taken');
+    expect((await prepare(makeCmd('p1', 'bernd'), services)).existingSlot).toBe('waiting');
+    expect((await prepare(makeCmd('p1', 'bernd'), services)).takenSlots).toBe(1);
+  });
+
+  it('does not free a slot when a waiting guest signs out', async () => {
+    const {services} = await makeSeededEventStore(ADVENT_VIBES_STREAM, [
+      partyStarted(), rulesSet(1),
+      signedIn('astrid', 'taken'), signedIn('paul', 'waiting'), signedIn('bernd', 'waiting'),
+      signedOut('paul'),
+    ], SERVICE_KEY_EVENT_STORE);
+
+    const state = await prepare(makeCmd('p1', 'paul'), services);
+
+    expect(state.takenSlots).toBe(1);
+    expect(state.existingSlot).toBeUndefined();
+  });
+});
+
+describe('prepare — Waitlisted guest signed out and comes back', () => {
+  it('has no slot and the only slot is still taken', async () => {
+    const {services} = await makeSeededEventStore(ADVENT_VIBES_STREAM, [
+      partyStarted(), rulesSet(1),
+      signedIn('astrid', 'taken'), signedIn('bernd', 'waiting'),
+      signedOut('bernd'),
+    ], SERVICE_KEY_EVENT_STORE);
+
+    const state = await prepare(makeCmd('p1', 'bernd'), services);
+
+    expect(state.takenSlots).toBe(1);
+    expect(state.existingSlot).toBeUndefined();
+  });
+});
+
+describe('prepare — Guest signed in again after sign-out', () => {
+  it('is on the list with the slot of the latest sign-in', async () => {
+    const {services} = await makeSeededEventStore(ADVENT_VIBES_STREAM, [
+      partyStarted(), rulesSet(2),
+      signedIn('astrid', 'taken'), signedOut('astrid'), signedIn('astrid', 'taken'),
+    ], SERVICE_KEY_EVENT_STORE);
+
+    const state = await prepare(makeCmd('p1', 'astrid'), services);
+
+    expect(state.existingSlot).toBe('taken');
+    expect(state.takenSlots).toBe(1);
+  });
+});
+
+describe('prepare — Initial entry rules after sign-ins and a sign-out', () => {
+  it('assigns slots by firstYesAt and ignores signed-out guests', async () => {
+    const {services} = await makeSeededEventStore(ADVENT_VIBES_STREAM, [
+      partyStarted(),
+      signedIn('astrid'), signedIn('bernd'), signedIn('paul'),
+      signedOut('astrid'),
+      rulesSet(1),
+    ], SERVICE_KEY_EVENT_STORE);
+
+    // astrid abandoned, bernd gets the only slot, paul waits
+    expect((await prepare(makeCmd('p1', 'bernd'), services)).existingSlot).toBe('taken');
+    expect((await prepare(makeCmd('p1', 'paul'), services)).existingSlot).toBe('waiting');
+    expect((await prepare(makeCmd('p1', 'astrid'), services)).existingSlot).toBeUndefined();
+    expect((await prepare(makeCmd('p1', 'astrid'), services)).takenSlots).toBe(1);
   });
 });

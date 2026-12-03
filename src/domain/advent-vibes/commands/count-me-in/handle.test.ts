@@ -93,3 +93,52 @@ describe('handle — No party', () => {
     expect(() => handle(makeCmd('p1', 'astrid'), state)).toThrow('party-not-started');
   });
 });
+
+// ---------------------------------------------------------------------------
+// Guest comes back (signed out earlier). prepare reports existingSlot=undefined
+// for them, so they are decided like a new sign-in.
+// ---------------------------------------------------------------------------
+
+describe('handle — Guest comes back, party without entry rules', () => {
+  it('signs in with partySlot=nolimit', () => {
+    const state: State = {party: 'p1', capacity: null, takenSlots: 0, existingSlot: undefined};
+
+    const result = handle(makeCmd('p1', 'astrid'), state);
+
+    expect(result.reason).toBeUndefined();
+    expect((result.events[0] as GuestSignedIn).payload).toEqual({party: 'p1', person: 'astrid', partySlot: 'nolimit'});
+  });
+});
+
+describe('handle — Guest comes back, her slot is still available', () => {
+  it('signs in with partySlot=taken', () => {
+    const state: State = {party: 'p1', capacity: 2, takenSlots: 1, existingSlot: undefined};
+
+    const result = handle(makeCmd('p1', 'astrid'), state);
+
+    expect(result.reason).toBeUndefined();
+    expect((result.events[0] as GuestSignedIn).payload).toEqual({party: 'p1', person: 'astrid', partySlot: 'taken'});
+  });
+});
+
+describe('handle — Guest comes back, her slot went to the waitlist', () => {
+  it('signs in with partySlot=waiting and reason=waitlisted', () => {
+    const state: State = {party: 'p1', capacity: 2, takenSlots: 2, existingSlot: undefined};
+
+    const result = handle(makeCmd('p1', 'astrid'), state);
+
+    expect(result.reason).toBe('waitlisted');
+    expect((result.events[0] as GuestSignedIn).payload).toEqual({party: 'p1', person: 'astrid', partySlot: 'waiting'});
+  });
+});
+
+describe('handle — Waitlisted guest signed out and comes back, still no slot', () => {
+  it('signs in with partySlot=waiting and reason=waitlisted', () => {
+    const state: State = {party: 'p1', capacity: 1, takenSlots: 1, existingSlot: undefined};
+
+    const result = handle(makeCmd('p1', 'bernd'), state);
+
+    expect(result.reason).toBe('waitlisted');
+    expect((result.events[0] as GuestSignedIn).payload).toEqual({party: 'p1', person: 'bernd', partySlot: 'waiting'});
+  });
+});
