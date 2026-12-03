@@ -70,5 +70,5 @@ export const events: EventRegistry = {
   "AdventVibes.SantaKnocked": {
     apply: [],
     automate: []
-  }
+  },
 };
