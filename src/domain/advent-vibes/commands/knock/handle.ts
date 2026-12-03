@@ -7,7 +7,7 @@ import {HandleFn} from "@lib/types/handle-fn";
 
 export default function handle(cmd: Command<Payload>, state: State): ReturnType<HandleFn> {
   return {events: [
-    messageFactory().makeEvent<SantaKnocked['payload']>(
+    messageFactory().makeNamedEvent<SantaKnocked>(
       "AdventVibes.SantaKnocked",
       cmd.payload,
       cmd.meta

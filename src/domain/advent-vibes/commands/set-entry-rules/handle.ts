@@ -12,7 +12,7 @@ export default function handle(cmd: Command<Payload>, state: State): ReturnType<
 
   return {
     events: [
-      messageFactory().makeEvent<EntryRulesSet['payload']>(
+      messageFactory().makeNamedEvent<EntryRulesSet>(
         "AdventVibes.EntryRulesSet",
         {
           party: state.party,

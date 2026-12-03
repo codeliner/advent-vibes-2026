@@ -12,7 +12,7 @@ export default function handle(cmd: Command<Payload>, state: State): ReturnType<
 
   return {
     events: [
-      messageFactory().makeEvent<PartyStarted['payload']>(
+      messageFactory().makeNamedEvent<PartyStarted>(
         "AdventVibes.PartyStarted",
         cmd.payload,
         cmd.meta

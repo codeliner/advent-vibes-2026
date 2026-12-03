@@ -15,7 +15,7 @@ export default function handle(cmd: Command<Payload>, state: State): ReturnType<
   }
   return {
     events: [
-      messageFactory().makeEvent<GuestSignedOut['payload']>(
+      messageFactory().makeNamedEvent<GuestSignedOut>(
         "AdventVibes.GuestSignedOut",
         cmd.payload,
         cmd.meta
