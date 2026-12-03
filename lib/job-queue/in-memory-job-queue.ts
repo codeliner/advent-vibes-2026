@@ -4,7 +4,7 @@ import {JobAutomationRegistry} from "@lib/types/job-automation-registry";
 import {ServiceRegistry} from "@lib/types/service-registry";
 import {Command} from "@lib/types/message";
 
-type Dispatcher = (cmd: Command) => Promise<boolean | string>;
+type Dispatcher = (cmd: Command) => Promise<{ok: boolean, reason?: string}>;
 
 export class InMemoryJobQueue implements JobQueue {
   private dispatch: Dispatcher;

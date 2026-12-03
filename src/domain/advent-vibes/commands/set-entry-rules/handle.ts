@@ -3,22 +3,25 @@ import {Payload} from "./payload";
 import {State} from "./state";
 import {messageFactory} from "@lib/message-factory/message-factory";
 import {EntryRulesSet} from "./events/entry-rules-set";
+import {HandleFn} from "@lib/types/handle-fn";
 
-export default function handle(cmd: Command<Payload>, state: State): Event[] {
+export default function handle(cmd: Command<Payload>, state: State): ReturnType<HandleFn> {
   if(!state.party) {
     throw new Error('party-not-started');
   }
 
-  return [
-    messageFactory().makeEvent<EntryRulesSet>(
-      "AdventVibes.EntryRulesSet",
-      {
-        party: state.party,
-        oldCapacity: state.capacity,
-        newCapacity: cmd.payload.capacity,
-        closesAt: cmd.payload.closesAt,
-      },
-      cmd.meta
-    )
-  ]
+  return {
+    events: [
+      messageFactory().makeEvent<EntryRulesSet>(
+        "AdventVibes.EntryRulesSet",
+        {
+          party: state.party,
+          oldCapacity: state.capacity,
+          newCapacity: cmd.payload.capacity,
+          closesAt: cmd.payload.closesAt,
+        },
+        cmd.meta
+      )
+    ]
+  }
 }

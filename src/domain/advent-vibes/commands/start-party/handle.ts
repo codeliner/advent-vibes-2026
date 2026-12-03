@@ -3,17 +3,20 @@ import {Payload} from "./payload";
 import {State} from "./state";
 import {messageFactory} from "@lib/message-factory/message-factory";
 import {PartyStarted} from "./events/party-started";
+import {HandleFn} from "@lib/types/handle-fn";
 
-export default function handle(cmd: Command<Payload>, state: State): Event[] | string {
+export default function handle(cmd: Command<Payload>, state: State): ReturnType<HandleFn> {
   if (state.openParties.includes(cmd.payload.party)) {
-    return "already";
+    return {events: [], reason: "already"};
   }
 
-  return [
-    messageFactory().makeEvent<PartyStarted>(
-      "AdventVibes.PartyStarted",
-      cmd.payload,
-      cmd.meta
-    )
-  ]
+  return {
+    events: [
+      messageFactory().makeEvent<PartyStarted>(
+        "AdventVibes.PartyStarted",
+        cmd.payload,
+        cmd.meta
+      )
+    ]
+  }
 }

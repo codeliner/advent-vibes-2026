@@ -17,7 +17,7 @@ import {JobQueue} from "@lib/job-queue/job-queue";
 import {queries} from "./queries";
 import {NotFoundError} from "@lib/error/not-found-error";
 
-const handle = async (cmd: Command): Promise<boolean|string> => {
+const handle = async (cmd: Command): Promise<{ok: boolean, reason?: string}> => {
   const store = services.get<MultiModelStore>(SERVICE_KEY_MULTI_MODEL_STORE);
 
   const logger = services.get<InformationFlowLogger>(SERVICE_KEY_INFORMATION_FLOW_LOGGER);
@@ -34,16 +34,16 @@ const handle = async (cmd: Command): Promise<boolean|string> => {
 
   logger.logCommand(`Command handler prepared for ${cmd.name}`, state);
 
-  const events = handler.exec(cmd, state);
+  const {events, reason} = handler.exec(cmd, state);
 
-  logger.logCommand(`Command handler executed for ${cmd.name}`, events);
+  logger.logCommand(`Command handler executed for ${cmd.name}`, events, reason);
 
-  if(!Array.isArray(events)) {
-    if(typeof events !== "string") {
-      return false;
+  if(events.length === 0) {
+    if(typeof reason !== "string") {
+      return {ok: false};
     }
 
-    return events;
+    return {ok: true, reason};
   }
 
   const session = store.beginSession();
@@ -109,7 +109,7 @@ const handle = async (cmd: Command): Promise<boolean|string> => {
     }
   })
 
-  return true;
+  return {ok: true};
 };
 
 services.set(SERVICE_KEY_JOB_QUEUE, new InMemoryJobQueue(handle, jobs, services, services.get<InformationFlowLogger>(SERVICE_KEY_INFORMATION_FLOW_LOGGER)));

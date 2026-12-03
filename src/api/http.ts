@@ -111,11 +111,7 @@ async function handleCalls(
   try {
     const domainResponse = await adventVibes.handle(command);
 
-    if(typeof domainResponse === "boolean") {
-      sendJson(res, 200, { ok: domainResponse });
-    } else {
-      sendJson(res, 200, { ok: true, reason: domainResponse });
-    }
+    sendJson(res, 200, domainResponse);
   } catch (err: any) {
     // NotFoundError means the command type is unknown (not registered yet).
     if (err?.name === "NotFoundError" || /unknown/i.test(err?.message ?? "")) {
