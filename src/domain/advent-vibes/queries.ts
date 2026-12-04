@@ -4,6 +4,7 @@ import resolvePing from "./information/ping/resolve";
 import resolveWhoIsIn from "./information/who-is-in/resolve";
 import resolveWhoHasASpot from "./information/who-has-a-spot/resolve";
 import resolveWaitlist from "./information/waitlist/resolve";
+import resolveCheckedIn from "./information/checked-in/resolve";
 
 export const queries: QueryRegistry = {
   // Register queries here
@@ -21,5 +22,8 @@ export const queries: QueryRegistry = {
   },
   "AdventVibes.Waitlist": {
     resolve: resolveWaitlist,
+  },
+  "AdventVibes.CheckedIn": {
+    resolve: resolveCheckedIn,
   },
 };
