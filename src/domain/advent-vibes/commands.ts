@@ -13,6 +13,8 @@ import prepareCheckIn from "./commands/check-in/prepare";
 import handleCheckIn from "./commands/check-in/handle";
 import prepareSetVenue from "./commands/set-venue/prepare";
 import handleSetVenue from "./commands/set-venue/handle";
+import prepareSetEarlyBirds from "./commands/set-early-birds/prepare";
+import handleSetEarlyBirds from "./commands/set-early-birds/handle";
 
 export const commands: CommandRegistry = {
   // Register commands here
@@ -43,5 +45,9 @@ export const commands: CommandRegistry = {
   "AdventVibes.SetVenue": {
     prepare: prepareSetVenue,
     exec: handleSetVenue
+  },
+  "AdventVibes.SetEarlyBirds": {
+    prepare: prepareSetEarlyBirds,
+    exec: handleSetEarlyBirds
   },
 };

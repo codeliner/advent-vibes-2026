@@ -116,5 +116,9 @@ export const events: EventRegistry = {
       }
     ],
     automate: []
-  }
+  },
+  "AdventVibes.EarlyBirdsRuleSet": {
+    apply: [],
+    automate: []
+  },
 };
