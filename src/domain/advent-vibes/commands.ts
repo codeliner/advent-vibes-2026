@@ -9,6 +9,8 @@ import prepareChangeMyMind from "./commands/change-my-mind/prepare";
 import handleChangeMyMind from "./commands/change-my-mind/handle";
 import prepareSetEntryRules from "./commands/set-entry-rules/prepare";
 import handleSetEntryRules from "./commands/set-entry-rules/handle";
+import prepareCheckIn from "./commands/check-in/prepare";
+import handleCheckIn from "./commands/check-in/handle";
 
 export const commands: CommandRegistry = {
   // Register commands here
@@ -31,5 +33,9 @@ export const commands: CommandRegistry = {
   "AdventVibes.SetEntryRules": {
     prepare: prepareSetEntryRules,
     exec: handleSetEntryRules
+  },
+  "AdventVibes.CheckIn": {
+    prepare: prepareCheckIn,
+    exec: handleCheckIn
   },
 };
