@@ -5,9 +5,13 @@ import {UuidGenerator} from '@lib/uuid-generator/uuid-generator';
 import {InMemoryDocumentStore} from '@lib/document-store/in-memory-document-store';
 import {NoOpFilesystem} from '@lib/filesystem/no-op-file-system';
 import {ServiceRegistry} from '@lib/types/service-registry';
-import {SERVICE_KEY_DOCUMENT_STORE} from '../../services';
+import {InMemoryEventStore} from '@lib/event-store/in-memory-event-store';
+import {SERVICE_KEY_DOCUMENT_STORE, SERVICE_KEY_EVENT_STORE} from '../../services';
+import {GuestSignedOut} from '../../commands/change-my-mind/events/guest-signed-out';
+import {GuestSignedIn} from '../../commands/count-me-in/events/guest-signed-in';
 import {Guest, GUEST_COLLECTION, guestId, PartySlot} from '../guest/guest';
 import {Party, PARTY_COLLECTION} from '../party/party';
+import {Event} from '@lib/types/message';
 import {Query as Payload} from './query';
 import resolve from './resolve';
 
@@ -38,7 +42,7 @@ const guest = (name: string, partySlot: PartySlot, checkedIn = false): Guest => 
 });
 
 async function venue(
-  setup: {party?: Party, guests?: Guest[]},
+  setup: {party?: Party, guests?: Guest[], events?: Event[]},
   ask: {person?: string, party?: string, at?: string} = {},
 ): Promise<string | null> {
   const ds = new InMemoryDocumentStore(new NoOpFilesystem());
@@ -48,9 +52,13 @@ async function venue(
   for (const g of setup.guests ?? []) {
     await ds.addDoc(GUEST_COLLECTION, guestId(g.party, g.name), g);
   }
+  const es = new InMemoryEventStore(new NoOpFilesystem());
+  await es.createStream('advent_vibes_stream');
+  if (setup.events?.length) await es.appendTo('advent_vibes_stream', setup.events, undefined, undefined, true);
   const services: ServiceRegistry = {
     get: <T>(name: string) => {
       if (name === SERVICE_KEY_DOCUMENT_STORE) return ds as unknown as T;
+      if (name === SERVICE_KEY_EVENT_STORE) return es as unknown as T;
       throw new Error(`Unknown service ${name}`);
     },
     set: () => {},
@@ -119,5 +127,131 @@ describe('Venue', () => {
 
   it('answers null for an unknown party', async () => {
     expect(await venue({party: party(), guests: [guest('astrid', 'taken')]}, {party: 'unknown'})).toBeNull();
+  });
+});
+
+describe('Venue for early birds', () => {
+  const at = (minutesBeforeReveal: number) =>
+    new Date(new Date(REVEAL_AT).getTime() - minutesBeforeReveal * 60_000).toISOString();
+  const early = (hours: number, overrides: Partial<Party> = {}) => party({earlyBirdRule: hours, ...overrides});
+
+  const signedIn = (person: string, party = 'p1') => messageFactory().makeNamedEvent<GuestSignedIn>(
+    'AdventVibes.GuestSignedIn', {party, person, partySlot: 'taken'}, {});
+  const signedOut = (person: string, party = 'p1') => messageFactory().makeNamedEvent<GuestSignedOut>(
+    'AdventVibes.GuestSignedOut', {party, person}, {});
+
+  const astrid = () => guest('astrid', 'taken');
+
+  it('early birds 1 hour, X-Now 1 hour before revealAt: early bird sees the venue', async () => {
+    expect(await venue({party: early(1), guests: [astrid()], events: [signedIn('astrid')]}, {at: at(60)})).toBe('the old mill');
+  });
+
+  it('same, one minute earlier: null', async () => {
+    expect(await venue({party: early(1), guests: [astrid()], events: [signedIn('astrid')]}, {at: at(61)})).toBeNull();
+  });
+
+  it('same, 30 minutes before revealAt: venue', async () => {
+    expect(await venue({party: early(1), guests: [astrid()], events: [signedIn('astrid')]}, {at: at(30)})).toBe('the old mill');
+  });
+
+  it('bertil changed his mind and came back with a spot: null before revealAt', async () => {
+    const r = await venue({
+      party: early(1), guests: [guest('bertil', 'taken')],
+      events: [signedIn('bertil'), signedOut('bertil'), signedIn('bertil')],
+    }, {person: 'bertil', at: at(30)});
+    expect(r).toBeNull();
+  });
+
+  it('bertil, same, X-Now at revealAt: venue', async () => {
+    const r = await venue({
+      party: early(1), guests: [guest('bertil', 'taken')],
+      events: [signedIn('bertil'), signedOut('bertil'), signedIn('bertil')],
+    }, {person: 'bertil', at: REVEAL_AT});
+    expect(r).toBe('the old mill');
+  });
+
+  it('ivar waiting: null in the early window', async () => {
+    expect(await venue({party: early(1), guests: [guest('ivar', 'waiting')], events: [signedIn('ivar')]}, {person: 'ivar', at: at(30)})).toBeNull();
+  });
+
+  it('dag waited, got a freed spot, never changed his mind: venue', async () => {
+    // Losing/gaining a spot by waitlist moves records no GuestSignedOut for dag
+    const r = await venue({
+      party: early(1), guests: [guest('dag', 'taken')],
+      events: [signedIn('dag'), signedIn('astrid'), signedOut('astrid')],
+    }, {person: 'dag', at: at(30)});
+    expect(r).toBe('the old mill');
+  });
+
+  it('astrid moved to waiting by a capacity reduction, promoted again: venue from 1 hour before', async () => {
+    expect(await venue({party: early(1), guests: [astrid()], events: [signedIn('astrid')]}, {at: at(60)})).toBe('the old mill');
+  });
+
+  it('early birds 2.5 hours, X-Now 2 hours before: venue', async () => {
+    expect(await venue({party: early(2.5), guests: [astrid()], events: [signedIn('astrid')]}, {at: at(120)})).toBe('the old mill');
+  });
+
+  it('early birds 0 hours, one minute before revealAt: null', async () => {
+    expect(await venue({party: early(0), guests: [astrid()], events: [signedIn('astrid')]}, {at: at(1)})).toBeNull();
+  });
+
+  it('early bird rule set after X-Now was past revealAt: venue for everyone with a spot', async () => {
+    const r = await venue({
+      party: early(1), guests: [guest('bertil', 'taken')],
+      events: [signedIn('bertil'), signedOut('bertil'), signedIn('bertil')],
+    }, {person: 'bertil', at: '2026-12-24T19:00:00Z'});
+    expect(r).toBe('the old mill');
+  });
+
+  it('rule changed from 1 to 2 hours, X-Now 90 minutes before: early bird sees the venue', async () => {
+    expect(await venue({party: early(2), guests: [astrid()], events: [signedIn('astrid')]}, {at: at(90)})).toBe('the old mill');
+  });
+
+  it('astrid changed her mind and has not come back: null', async () => {
+    expect(await venue({
+      party: early(1), guests: [guest('astrid', 'abandoned')], events: [signedIn('astrid'), signedOut('astrid')],
+    }, {at: at(30)})).toBeNull();
+  });
+
+  it('person never signed up: null', async () => {
+    expect(await venue({party: early(1), guests: [astrid()], events: [signedIn('astrid')]}, {person: 'nobody', at: at(30)})).toBeNull();
+  });
+
+  it('an earlier X-Now after the reveal gives null again', async () => {
+    const setup = {party: early(1), guests: [astrid()], events: [signedIn('astrid')]};
+    expect(await venue(setup, {at: at(-30)})).toBe('the old mill');
+    expect(await venue(setup, {at: at(90)})).toBeNull();
+  });
+
+  it('revealAt moved later, X-Now between old and new: null', async () => {
+    expect(await venue({
+      party: early(1, {revealAt: '2026-12-24T22:00:00Z'}), guests: [astrid()], events: [signedIn('astrid')],
+    }, {at: '2026-12-24T18:30:00Z'})).toBeNull();
+  });
+
+  it('early birds on, no venue set: null', async () => {
+    expect(await venue({
+      party: {party: 'p1', name: 'Party', earlyBirdRule: 1}, guests: [astrid()], events: [signedIn('astrid')],
+    }, {at: at(30)})).toBeNull();
+  });
+
+  it('early birds on, unknown party: null', async () => {
+    expect(await venue({party: early(1), guests: [astrid()]}, {party: 'unknown', at: at(30)})).toBeNull();
+  });
+
+  it('only own sign-outs count: another person or party changing their mind is irrelevant', async () => {
+    const r = await venue({
+      party: early(1), guests: [astrid()],
+      events: [signedIn('astrid'), signedOut('bertil'), signedOut('astrid', 'p2')],
+    }, {at: at(30)});
+    expect(r).toBe('the old mill');
+  });
+
+  it('checked in does not matter in the early window', async () => {
+    expect(await venue({party: early(1), guests: [guest('astrid', 'taken', true)], events: [signedIn('astrid')]}, {at: at(30)})).toBe('the old mill');
+  });
+
+  it('nolimit early bird sees the venue', async () => {
+    expect(await venue({party: early(1), guests: [guest('astrid', 'nolimit')], events: [signedIn('astrid')]}, {at: at(30)})).toBe('the old mill');
   });
 });
