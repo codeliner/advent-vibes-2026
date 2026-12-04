@@ -11,6 +11,8 @@ import prepareSetEntryRules from "./commands/set-entry-rules/prepare";
 import handleSetEntryRules from "./commands/set-entry-rules/handle";
 import prepareCheckIn from "./commands/check-in/prepare";
 import handleCheckIn from "./commands/check-in/handle";
+import prepareSetVenue from "./commands/set-venue/prepare";
+import handleSetVenue from "./commands/set-venue/handle";
 
 export const commands: CommandRegistry = {
   // Register commands here
@@ -37,5 +39,9 @@ export const commands: CommandRegistry = {
   "AdventVibes.CheckIn": {
     prepare: prepareCheckIn,
     exec: handleCheckIn
+  },
+  "AdventVibes.SetVenue": {
+    prepare: prepareSetVenue,
+    exec: handleSetVenue
   },
 };
