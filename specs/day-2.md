@@ -1,0 +1,10 @@
+I'm playing Advent of Vibes, day 2: "Where is the party?".
+Implement the contract exactly (fetch and read it): https://adventvibes.itsybit.se/contract.md
+Today's requirement, from Santa: The organiser sets the place and the time it is revealed. Before that time nobody sees it. From that time, people with a spot see it, and everyone else sees nothing. The organiser can change the place or the time until it is revealed. After that it stays.
+What is new on this day:
+Rule: `SetVenue` replies `{ ok: true }`; the latest one wins. Once `revealAt` has passed, a new `SetVenue` changes nothing and replies `{ ok: false, reason: "revealed" }`. `venue` answers the place if that person holds a spot and `X-Now` is at or after `revealAt`, otherwise `null`. `how-many-in` counts everyone signed up right now, spot or waiting (0 if nobody).
+Santa sends SetVenue {"party":"p1","venue":"the old mill","revealAt":"2026-12-24T18:00:00Z"}. Replies: { ok: true } | { ok: false, reason: "revealed" }. Where the party is, and when people may know. The latest call wins until revealAt has passed; after that it stays and you say "revealed".
+Santa asks venue {"party":"p1","person":"astrid"}. Answer: "the old mill"  (or null). The place, if this person holds a spot and X-Now is at or after revealAt. Otherwise null.
+Santa asks how-many-in {"party":"p1"}. Answer: 7. A number: everyone signed up right now, with a spot or waiting. 0 if nobody.
+Keep everything from earlier days working. Use Santa's X-Now as the time, never your own clock (the contract says how a question's X-Now counts).
+When you're done, end with one line: `Santa's diff: files N, +added -removed, storage changed yes/no`, counting everything you changed for this day: with git, `git diff --shortstat day-1 day-2` (or `git diff --shortstat day-1..HEAD` if today isn't tagged yet); tag each finished day `day-N`. If you built several days together and can't separate them, give one line for the batch: `Santa's diff (days 3-5): files N, +added -removed, storage changed yes/no`.
