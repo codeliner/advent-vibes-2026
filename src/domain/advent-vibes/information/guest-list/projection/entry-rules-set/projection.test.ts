@@ -11,6 +11,14 @@ import {GuestSignedOut} from '../../../../commands/change-my-mind/events/guest-s
 import {Event} from '@lib/types/message';
 import {SessionTask, isUpsertDocumentTask, UpsertDocumentTask} from '@lib/multi-model-store/session';
 import {Guest, GUEST_COLLECTION} from '../../../guest/guest';
+import {InMemoryDocumentStore} from '@lib/document-store/in-memory-document-store';
+import {NoOpFilesystem} from '@lib/filesystem/no-op-file-system';
+import {InMemoryEventStore} from '@lib/event-store/in-memory-event-store';
+import {InMemoryMultiModelStore} from '@lib/multi-model-store/in-memory-multi-model-store';
+import {ServiceRegistry} from '@lib/types/service-registry';
+import {isUpdateDocumentTask, UpdateDocumentTask} from '@lib/multi-model-store/session';
+import {SERVICE_KEY_DOCUMENT_STORE} from '../../../../services';
+import {guestId, PartySlot} from '../../../guest/guest';
 import prepare from './prepare';
 import apply from './apply';
 
@@ -161,9 +169,120 @@ describe('Guest List <- Entry Rules Set (first time)', () => {
 });
 
 describe('Guest List <- Entry Rules Set (changed rules)', () => {
-  it('does not touch the guest list here (handled by "Updated Guest List")', async () => {
-    const history = [partyStarted(), signedIn('astrid'), entryRulesSet(30)];
+  const at = (n: number) => `2026-11-30T18:0${n}:00.000Z`;
+  const g = (name: string, partySlot: PartySlot, n: number, checkedIn = false, party = 'p1'): Guest =>
+    ({name, party, firstYesAt: at(n), partySlot, checkedIn});
 
-    expect(await project(history, entryRulesSet(20, 30))).toEqual([]);
+  async function seed(guests: Guest[]): Promise<InMemoryDocumentStore> {
+    const ds = new InMemoryDocumentStore(new NoOpFilesystem());
+    await ds.addCollection(GUEST_COLLECTION);
+    for (const guest of guests) {
+      await ds.addDoc(GUEST_COLLECTION, guestId(guest.party, guest.name), guest);
+    }
+    return ds;
+  }
+
+  const servicesFor = (ds: InMemoryDocumentStore): ServiceRegistry => ({
+    get: <T>(name: string) => {
+      if (name === SERVICE_KEY_DOCUMENT_STORE) return ds as unknown as T;
+      throw new Error(`Unknown service ${name}`);
+    },
+    set: () => {},
+  });
+
+  async function change(ds: InMemoryDocumentStore, oldC: number, newC: number): Promise<SessionTask[]> {
+    const event = entryRulesSet(newC, oldC);
+    return apply(event, await prepare(event, servicesFor(ds)));
+  }
+
+  /** [person, partySlot] of every update, in task order */
+  const slots = (tasks: SessionTask[]) => tasks.map(t => {
+    expect(isUpdateDocumentTask(t)).toBe(true);
+    const task = t as UpdateDocumentTask;
+    expect(task.collectionName).toBe(GUEST_COLLECTION);
+    // only partySlot is written: firstYesAt never changes
+    expect(Object.keys(task.doc)).toEqual(['partySlot']);
+    return [task.docId, (task.doc as Partial<Guest>).partySlot];
+  });
+
+  it('reduced 3 -> 2: latest guest moves to waiting', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('b', 'taken', 2), g('c', 'taken', 3)]);
+    expect(slots(await change(ds, 3, 2))).toEqual([['p1-c', 'waiting']]);
+  });
+
+  it('reduced 3 -> 1 with 2 already waiting: c and b move to waiting, latest first', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('b', 'taken', 2), g('c', 'taken', 3), g('d', 'waiting', 4), g('e', 'waiting', 5)]);
+    expect(slots(await change(ds, 3, 1))).toEqual([['p1-c', 'waiting'], ['p1-b', 'waiting']]);
+  });
+
+  it('reduced but still enough room (30 -> 20 with 2 taken): no change', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('b', 'taken', 2)]);
+    expect(await change(ds, 30, 20)).toEqual([]);
+  });
+
+  it('increased 2 -> 4 with 3 waiting: 2 oldest waiting get a slot, 1 stays waiting', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('b', 'taken', 2), g('d', 'waiting', 5), g('c', 'waiting', 3), g('e', 'waiting', 6)]);
+    expect(slots(await change(ds, 2, 4))).toEqual([['p1-c', 'taken'], ['p1-d', 'taken']]);
+  });
+
+  it('increased 2 -> 10 with 1 waiting: waiting guest taken', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('b', 'taken', 2), g('c', 'waiting', 3)]);
+    expect(slots(await change(ds, 2, 10))).toEqual([['p1-c', 'taken']]);
+  });
+
+  it('guest moved to waiting by a reduction is promoted before later sign-ins when capacity grows', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('b', 'taken', 2), g('c', 'waiting', 3), g('d', 'waiting', 4)]);
+    expect(slots(await change(ds, 2, 3))).toEqual([['p1-c', 'taken']]);
+  });
+
+  it('3 -> 2 -> 3: everyone is taken again', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('b', 'taken', 2), g('c', 'taken', 3)]);
+    const store = new InMemoryMultiModelStore(new InMemoryEventStore(new NoOpFilesystem()), ds);
+
+    for (const [oldC, newC] of [[3, 2], [2, 3]]) {
+      const session = store.beginSession();
+      session.pushTasks(await change(ds, oldC, newC));
+      await store.commitSession(session);
+    }
+
+    for (const name of ['a', 'b', 'c']) {
+      expect((await ds.getDoc<Guest>(GUEST_COLLECTION, `p1-${name}`))?.partySlot).toBe('taken');
+    }
+  });
+
+  it('abandoned guests are untouched and not counted (2 -> 1)', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('x', 'abandoned', 2), g('b', 'taken', 3)]);
+    expect(slots(await change(ds, 2, 1))).toEqual([['p1-b', 'waiting']]);
+  });
+
+  it('abandoned guests do not get a slot when capacity grows', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('x', 'abandoned', 2)]);
+    expect(await change(ds, 1, 5)).toEqual([]);
+  });
+
+  it('checked-in guest keeps the slot, even if taken exceeds capacity (2 -> 1)', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('b', 'taken', 2, true)]);
+    expect(slots(await change(ds, 2, 1))).toEqual([['p1-a', 'waiting']]);
+  });
+
+  it('only checked-in guests taken: nobody is demoted', async () => {
+    const ds = await seed([g('a', 'taken', 1, true), g('b', 'taken', 2, true)]);
+    expect(await change(ds, 2, 1)).toEqual([]);
+  });
+
+  it('only closesAt changed (same capacity): no change', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('b', 'waiting', 2)]);
+    expect(await change(ds, 1, 1)).toEqual([]);
+  });
+
+  it('guests of another party are not affected', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('b', 'taken', 2), g('z', 'taken', 3, false, 'p2'), g('y', 'waiting', 0, false, 'p2')]);
+    expect(slots(await change(ds, 2, 1))).toEqual([['p1-b', 'waiting']]);
+    expect(await change(ds, 1, 2)).toEqual([]);
+  });
+
+  it('is replayable: same stored list produces the same tasks', async () => {
+    const ds = await seed([g('a', 'taken', 1), g('b', 'taken', 2)]);
+    expect(await change(ds, 2, 1)).toEqual(await change(ds, 2, 1));
   });
 });

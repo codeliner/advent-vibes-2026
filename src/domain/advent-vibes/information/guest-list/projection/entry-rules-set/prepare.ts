@@ -6,11 +6,16 @@ import {MatchOperator} from "@lib/event-store/event-matcher";
 import {SERVICE_KEY_EVENT_STORE} from "../../../../services";
 import {GuestSignedIn} from "../../../../commands/count-me-in/events/guest-signed-in";
 import {GuestSignedOut} from "../../../../commands/change-my-mind/events/guest-signed-out";
+import {DocumentStore} from "@lib/document-store/document-store";
+import {AndFilter} from "@lib/document-store/filter/AndFilter";
+import {EqFilter} from "@lib/document-store/filter/EqFilter";
+import {SERVICE_KEY_DOCUMENT_STORE} from "../../../../services";
+import {Guest, GUEST_COLLECTION, PartySlot} from "../../../guest/guest";
 
 export default async function prepare(event: EntryRulesSet, services: ServiceRegistry): Promise<State> {
-  // Only the first time entry rules are set, the guest list is built from the sign-ins that happened so far
+  // Changed rules: the stored guest list is the source of truth, not the event history
   if (event.payload.oldCapacity !== undefined) {
-    return {guests: []};
+    return prepareChangedRules(event, event.payload.oldCapacity, services);
   }
 
   const es = services.get<EventStore>(SERVICE_KEY_EVENT_STORE);
@@ -47,5 +52,64 @@ export default async function prepare(event: EntryRulesSet, services: ServiceReg
 
   return {
     guests: [...guests.values()].sort((a, b) => a.firstYesAt.localeCompare(b.firstYesAt)),
+    guestsToWait: [],
+    guestsToPromote: [],
   };
+}
+
+async function findPersons(
+  ds: DocumentStore,
+  party: string,
+  partySlot: PartySlot,
+  sort: 'asc' | 'desc',
+  limit: number,
+  onlyNotCheckedIn = false
+): Promise<string[]> {
+  if (limit <= 0) {
+    return [];
+  }
+
+  const base = new AndFilter(new EqFilter('party', party), new EqFilter('partySlot', partySlot));
+  const filter = onlyNotCheckedIn ? new AndFilter(base, new EqFilter('checkedIn', false)) : base;
+
+  // The store sorts and limits
+  const cursor = await ds.findDocs<Guest>(
+    GUEST_COLLECTION,
+    filter,
+    0,
+    limit,
+    [{prop: 'firstYesAt', sort}]
+  );
+
+  const persons: string[] = [];
+  for await (const [, guest] of cursor) {
+    persons.push(guest.name);
+  }
+  return persons;
+}
+
+async function prepareChangedRules(event: EntryRulesSet, oldCapacity: number, services: ServiceRegistry): Promise<State> {
+  const {party, newCapacity} = event.payload;
+  const none: State = {guests: [], guestsToWait: [], guestsToPromote: []};
+
+  // Only closesAt changed: slots stay as they are
+  if (newCapacity === oldCapacity) {
+    return none;
+  }
+
+  const ds = services.get<DocumentStore>(SERVICE_KEY_DOCUMENT_STORE);
+  const taken = await ds.countDocs(
+    GUEST_COLLECTION,
+    new AndFilter(new EqFilter('party', party), new EqFilter('partySlot', 'taken'))
+  );
+
+  if (newCapacity < oldCapacity) {
+    // Latest sign-ins lose their slot first. Checked-in guests keep it, even if taken then exceeds capacity
+    const guestsToWait = await findPersons(ds, party, 'taken', 'desc', taken - newCapacity, true);
+    return {...none, guestsToWait};
+  }
+
+  // Free slots go to the waiting guests who signed in first
+  const guestsToPromote = await findPersons(ds, party, 'waiting', 'asc', newCapacity - taken);
+  return {...none, guestsToPromote};
 }

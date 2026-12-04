@@ -1,16 +1,20 @@
 import {State} from "./state";
 import {SessionTask} from "@lib/multi-model-store/session";
 import {EntryRulesSet} from "../../../../commands/set-entry-rules/events/entry-rules-set";
-import {upsertDocument} from "@lib/multi-model-store/task-factories";
+import {updateDocument, upsertDocument} from "@lib/multi-model-store/task-factories";
 import {Guest, GUEST_COLLECTION, guestId, PartySlot} from "../../../guest/guest";
 
 export default function apply(event: EntryRulesSet, state: State): SessionTask[] {
-  // Changed entry rules (reduced/increased capacity) are handled by the "Updated Guest List" slice
+  const {party, newCapacity} = event.payload;
+
+  // Changed entry rules ("Updated Guest List" slice): only taken/waiting guests are touched, firstYesAt never changes
   if (event.payload.oldCapacity !== undefined) {
-    return [];
+    return [
+      ...state.guestsToWait.map(person => updateDocument<Guest>(GUEST_COLLECTION, guestId(party, person), {partySlot: 'waiting'})),
+      ...state.guestsToPromote.map(person => updateDocument<Guest>(GUEST_COLLECTION, guestId(party, person), {partySlot: 'taken'})),
+    ];
   }
 
-  const {party, newCapacity} = event.payload;
   let spotsLeft = newCapacity;
 
   // state.guests is ordered by firstYesAt: first signed in get the slots, the rest is waiting

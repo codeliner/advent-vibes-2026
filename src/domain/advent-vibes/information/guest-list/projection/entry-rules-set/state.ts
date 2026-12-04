@@ -13,4 +13,14 @@ export type State = {
    * Empty if the entry rules are not set for the first time (nothing to build).
    */
   readonly guests: ReadonlyArray<SignedInGuest>;
+  /**
+   * Changed rules only: taken guests who lose their slot because capacity was reduced.
+   * Latest firstYesAt first, checked-in guests excluded (they keep their slot). Empty if nothing to demote.
+   */
+  readonly guestsToWait: ReadonlyArray<string>;
+  /**
+   * Changed rules only: waiting guests who get a slot because capacity was increased.
+   * Oldest firstYesAt first, at most as many as there are free slots. Empty if nothing to promote.
+   */
+  readonly guestsToPromote: ReadonlyArray<string>;
 }
