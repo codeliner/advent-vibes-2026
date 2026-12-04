@@ -109,7 +109,7 @@ const handle = async (cmd: Command): Promise<{ok: boolean, reason?: string}> => 
     }
   })
 
-  return {ok: true};
+  return typeof reason === "string" ? {ok: true, reason} : {ok: true};
 };
 
 services.set(SERVICE_KEY_JOB_QUEUE, new InMemoryJobQueue(handle, jobs, services, services.get<InformationFlowLogger>(SERVICE_KEY_INFORMATION_FLOW_LOGGER)));
