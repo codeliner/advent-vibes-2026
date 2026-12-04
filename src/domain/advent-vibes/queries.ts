@@ -7,6 +7,7 @@ import resolveWaitlist from "./information/waitlist/resolve";
 import resolveCheckedIn from "./information/checked-in/resolve";
 import resolveSpotsLeft from "./information/spots-left/resolve";
 import resolveVenue from "./information/venue/resolve";
+import resolveHowManyIn from "./information/how-many-in/resolve";
 
 export const queries: QueryRegistry = {
   // Register queries here
@@ -33,5 +34,8 @@ export const queries: QueryRegistry = {
   },
   "AdventVibes.Venue": {
     resolve: resolveVenue,
+  },
+  "AdventVibes.HowManyIn": {
+    resolve: resolveHowManyIn,
   },
 };
