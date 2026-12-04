@@ -7,6 +7,7 @@ import prepareGuestListGuestSignedIn from "./information/guest-list/projection/g
 import prepareWhoIsInGuestSignedOut from "./information/who-is-in/projection/guest-signed-out/prepare";
 import prepareGuestListGuestSignedOut from "./information/guest-list/projection/guest-signed-out/prepare";
 import preparePartyPartyStarted from "./information/party/projection/party-started/prepare";
+import prepareGuestListGuestCheckedIn from "./information/guest-list/projection/guest-checked-in/prepare";
 import applyPartyEntryRulesSet from "./information/party/projection/entry-rules-set/apply";
 import applyGuestListEntryRulesSet from "./information/guest-list/projection/entry-rules-set/apply";
 import applyWhoIsInGuestSignedIn from "./information/who-is-in/projection/guest-signed-in/apply";
@@ -14,6 +15,7 @@ import applyGuestListGuestSignedIn from "./information/guest-list/projection/gue
 import applyWhoIsInGuestSignedOut from "./information/who-is-in/projection/guest-signed-out/apply";
 import applyGuestListGuestSignedOut from "./information/guest-list/projection/guest-signed-out/apply";
 import applyPartyPartyStarted from "./information/party/projection/party-started/apply";
+import applyGuestListGuestCheckedIn from "./information/guest-list/projection/guest-checked-in/apply";
 
 export const events: EventRegistry = {
   "AdventVibes.EntryRulesSet": {
@@ -31,6 +33,18 @@ export const events: EventRegistry = {
         addsTodoJob: false,
         prepare: prepareGuestListEntryRulesSet,
         exec: applyGuestListEntryRulesSet
+      }
+    ],
+    automate: []
+  },
+  "AdventVibes.GuestCheckedIn": {
+    apply: [
+      {
+        information: "AdventVibes.GuestList",
+        inline: true,
+        addsTodoJob: false,
+        prepare: prepareGuestListGuestCheckedIn,
+        exec: applyGuestListGuestCheckedIn
       }
     ],
     automate: []
@@ -88,9 +102,5 @@ export const events: EventRegistry = {
   "AdventVibes.SantaKnocked": {
     apply: [],
     automate: []
-  },
-  "AdventVibes.GuestCheckedIn": {
-    apply: [],
-    automate: []
-  },
+  }
 };
