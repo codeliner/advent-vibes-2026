@@ -29,7 +29,8 @@ export default async function prepare(cmd: Command<Payload>, services: ServiceRe
 
   const state: State = {
     party: undefined,
-    capacity: undefined
+    capacity: undefined,
+    closesAt: undefined
   }
 
   for await (const e of events) {
@@ -38,7 +39,9 @@ export default async function prepare(cmd: Command<Payload>, services: ServiceRe
         state.party = e.payload.party;
         break;
       case 'AdventVibes.EntryRulesSet':
+        // latest event wins: it carries the rules currently in effect
         state.capacity = e.payload.newCapacity;
+        state.closesAt = e.payload.closesAt;
         break;
     }
   }
