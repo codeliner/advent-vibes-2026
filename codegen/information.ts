@@ -1,3 +1,4 @@
+import { toKebab } from '../lib/helpers/kebab.js';
 import { printCodegenHelp } from './help';
 import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, readdirSync, statSync, renameSync, unlinkSync } from 'fs';
 import { join, dirname, resolve } from 'path';
@@ -41,10 +42,10 @@ export function generateInformation(contextName: string, informationName: string
   }
   
   // Convert to kebab-case for folder/file names
-  const kebabCaseName = informationShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const kebabCaseName = toKebab(informationShortName);
   
   // Context directory in kebab-case
-  const contextKebabCase = contextName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const contextKebabCase = toKebab(contextName);
   const contextDir = join(domainPath, contextKebabCase);
   
   console.log(`Generating information "${fqcn}" in context "${contextName}"...`);

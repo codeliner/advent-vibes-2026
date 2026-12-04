@@ -1,3 +1,4 @@
+import { toKebab } from '../lib/helpers/kebab.js';
 import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, readdirSync, statSync } from 'fs';
 import { join, basename, dirname } from 'path';
 import { getDomainPath } from '../bin/scanner';
@@ -8,7 +9,7 @@ export function generateContext(contextName: string, eventSourced: boolean) {
   const domainPath = getDomainPath();
   
   // Convert PascalCase to kebab-case for directory name
-  const kebabCaseName = contextName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const kebabCaseName = toKebab(contextName);
   const targetDir = join(domainPath, kebabCaseName);
   
   // Convert to snake_case for placeholder replacement

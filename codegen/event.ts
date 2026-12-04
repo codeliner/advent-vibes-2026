@@ -1,3 +1,4 @@
+import { toKebab } from '../lib/helpers/kebab.js';
 import { printCodegenHelp } from './help';
 import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, readdirSync, statSync, unlinkSync } from 'fs';
 import { join, dirname } from 'path';
@@ -71,11 +72,11 @@ export function generateEvent(contextName: string, commandName: string, eventNam
   }
   
   // Convert to kebab-case for folder/file names
-  const commandKebabCase = commandShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-  const eventKebabCase = eventShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const commandKebabCase = toKebab(commandShortName);
+  const eventKebabCase = toKebab(eventShortName);
   
   // Context directory in kebab-case
-  const contextKebabCase = contextName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const contextKebabCase = toKebab(contextName);
   const contextDir = join(domainPath, contextKebabCase);
   
   console.log(`Generating event "${eventFqcn}" for command "${commandFqcn}" in context "${contextName}"...`);

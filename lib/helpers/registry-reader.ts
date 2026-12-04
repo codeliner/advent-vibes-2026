@@ -1,3 +1,4 @@
+import { toKebab } from './kebab.js';
 import {readFileSync, readdirSync, existsSync} from 'fs';
 import {basename, join} from 'path';
 
@@ -16,13 +17,7 @@ export type RegistrySnapshot = {
   eventAutomate: Map<string, Set<string>>;    // event FQCN -> automation FQCNs
 };
 
-/**
- * Converts a PascalCase name to kebab-case
- * Example: "TaskManagement" -> "task-management", "Crm" -> "crm"
- */
-export function toKebab(name: string): string {
-  return name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-}
+export { toKebab };
 
 /**
  * Reads the entire registry snapshot from a domain directory.

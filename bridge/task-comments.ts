@@ -2,6 +2,7 @@
 // Generates comments for implementation agents based on action types
 
 import type { Action } from './model.js';
+import { toKebab } from '../lib/helpers/kebab.js';
 
 /**
  * The product owner's wording for known elements (typo fixed: "necessary" not "neccessary")
@@ -322,15 +323,3 @@ function buildCommentText(
   return `[em-to-code-blueprint:${marker}]\n\n${mainContent}${contextNote}\n\n${whereToLook}`;
 }
 
-/**
- * Converts a PascalCase string to kebab-case for path generation
- */
-function toKebab(name: string): string {
-  // Insert hyphens before uppercase letters that follow lowercase letters
-  const withHyphens = name.replace(/([a-z])([A-Z])/g, '$1-$2');
-  // Also handle sequences of uppercase letters followed by lowercase
-  const withDoubleHyphens = withHyphens.replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2');
-  // Split on non-alphanumeric and convert to lowercase
-  const parts = withDoubleHyphens.split(/[^a-zA-Z0-9]+/).filter(Boolean);
-  return parts.join('-').toLowerCase();
-}

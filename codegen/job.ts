@@ -1,3 +1,4 @@
+import { toKebab } from '../lib/helpers/kebab.js';
 import {existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, statSync, readdirSync} from 'fs';
 import {join, dirname} from 'path';
 import {fileURLToPath} from 'url';
@@ -70,11 +71,11 @@ export function generateJob(contextName: string, informationName: string, automa
   }
 
   // Convert to kebab-case for folder/file names
-  const informationKebabCase = informationShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-  const automationKebabCase = automationShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const informationKebabCase = toKebab(informationShortName);
+  const automationKebabCase = toKebab(automationShortName);
 
   // Context directory in kebab-case
-  const contextKebabCase = contextName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const contextKebabCase = toKebab(contextName);
   const contextDir = join(domainPath, contextKebabCase);
 
   console.log(`Generating job automation "${automationFqcn}" for information "${informationFqcn}" in context "${contextName}"...`);

@@ -1,3 +1,4 @@
+import { toKebab } from '../lib/helpers/kebab.js';
 import { printCodegenHelp } from './help';
 import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, readdirSync, statSync } from 'fs';
 import { join, dirname } from 'path';
@@ -77,11 +78,11 @@ export function generateProjectionCase(contextName: string, informationName: str
   }
   
   // Convert to kebab-case for folder/file names
-  const informationKebabCase = informationShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-  const eventKebabCase = eventShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const informationKebabCase = toKebab(informationShortName);
+  const eventKebabCase = toKebab(eventShortName);
   
   // Context directory in kebab-case
-  const contextKebabCase = contextName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const contextKebabCase = toKebab(contextName);
   const contextDir = join(domainPath, contextKebabCase);
   
   console.log(`Generating projection case "${eventFqcn}" for information "${informationFqcn}" in context "${contextName}"...`);
@@ -231,7 +232,7 @@ function findCommandForEvent(contextDir: string, eventShortName: string): string
   }
   
   const commandFolders = readdirSync(commandsDir);
-  const eventKebabCase = eventShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const eventKebabCase = toKebab(eventShortName);
   
   for (const commandFolder of commandFolders) {
     const commandEventsDir = join(commandsDir, commandFolder, 'events');

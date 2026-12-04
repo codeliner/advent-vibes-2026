@@ -2,23 +2,9 @@
 // Converts between PascalCase (FQCN, context names) and kebab-case (folder names)
 
 import type { AutomationType } from './model.js';
+import { toKebab } from '../lib/helpers/kebab.js';
 
-/**
- * Converts a PascalCase or mixed case string to kebab-case
- * e.g., "TaskManagement" -> "task-management"
- *       "AddTodo" -> "add-todo"
- *       "Crm.CreateUser" -> "crm-create-user"
- */
-export function toKebab(name: string): string {
-  // Insert hyphens before uppercase letters that follow lowercase letters
-  const withHyphens = name.replace(/([a-z])([A-Z])/g, '$1-$2');
-  // Also handle sequences of uppercase letters followed by lowercase
-  // e.g., "JSONParser" -> "json-parser"
-  const withDoubleHyphens = withHyphens.replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2');
-  // Split on non-alphanumeric and convert to lowercase
-  const parts = withDoubleHyphens.split(/[^a-zA-Z0-9]+/).filter(Boolean);
-  return parts.join('-').toLowerCase();
-}
+export { toKebab };
 
 /**
  * Converts a free-text board name to PascalCase.

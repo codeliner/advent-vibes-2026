@@ -1,3 +1,4 @@
+import { toKebab } from './kebab.js';
 /**
  * String-based model of the event registry used for parsing and code generation.
  *
@@ -242,10 +243,8 @@ export function generateEventsRegistry(registry: EventRegistryModel): string {
     for (const apply of eventConfig.apply) {
       if (!apply.information || !apply.information.includes('.')) continue;
       
-      const kebabCaseInformation = apply.information.split('.')[1]
-        .replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-      const kebabCaseEvent = eventName.split('.')[1]
-        .replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+      const kebabCaseInformation = toKebab(apply.information.split('.')[1]);
+      const kebabCaseEvent = toKebab(eventName.split('.')[1]);
 
       const prepareImport = `import ${apply.prepare} from "./information/${kebabCaseInformation}/projection/${kebabCaseEvent}/prepare";`;
       const execImport = `import ${apply.exec} from "./information/${kebabCaseInformation}/projection/${kebabCaseEvent}/apply";`;
@@ -258,8 +257,7 @@ export function generateEventsRegistry(registry: EventRegistryModel): string {
     for (const automate of eventConfig.automate) {
       if (!automate.automation || !automate.automation.includes('.')) continue;
       
-      const kebabCaseAutomation = automate.automation.split('.')[1]
-        .replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+      const kebabCaseAutomation = toKebab(automate.automation.split('.')[1]);
 
       const prepareImport = `import ${automate.prepare} from "./automations/events/${kebabCaseAutomation}/prepare";`;
       const execImport = `import ${automate.exec} from "./automations/events/${kebabCaseAutomation}/on";`;

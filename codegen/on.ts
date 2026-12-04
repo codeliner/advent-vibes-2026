@@ -1,3 +1,4 @@
+import { toKebab } from '../lib/helpers/kebab.js';
 import {existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, statSync, readdirSync} from 'fs';
 import {join, dirname} from 'path';
 import {fileURLToPath} from 'url';
@@ -76,11 +77,11 @@ export function generateOn(contextName: string, eventName: string, automationNam
   }
 
   // Convert to kebab-case for folder/file names
-  const eventKebabCase = eventShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-  const automationKebabCase = automationShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const eventKebabCase = toKebab(eventShortName);
+  const automationKebabCase = toKebab(automationShortName);
 
   // Context directory in kebab-case
-  const contextKebabCase = contextName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const contextKebabCase = toKebab(contextName);
   const contextDir = join(domainPath, contextKebabCase);
 
   console.log(`Generating event automation "${automationFqcn}" for event "${eventFqcn}" in context "${contextName}"...`);
@@ -218,7 +219,7 @@ function findCommandForEvent(contextDir: string, eventShortName: string): string
   }
 
   const commandFolders = readdirSync(commandsDir);
-  const eventKebabCase = eventShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const eventKebabCase = toKebab(eventShortName);
 
   for (const commandFolder of commandFolders) {
     const commandEventsDir = join(commandsDir, commandFolder, 'events');

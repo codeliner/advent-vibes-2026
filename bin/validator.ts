@@ -1,3 +1,4 @@
+import { toKebab } from '../lib/helpers/kebab.js';
 import {readFileSync} from 'fs';
 import {join, resolve, dirname} from 'path';
 import {fileURLToPath} from 'url';
@@ -93,7 +94,7 @@ export function getPayloadTypePath(domainPath: string, contextName: string, comm
   }
   
   // Convert to kebab-case for file path (e.g., "AddTodo" -> "add-todo")
-  const fileName = commandBaseName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const fileName = toKebab(commandBaseName);
   
   return join(domainPath, contextName, 'commands', fileName, 'payload.ts');
 }
@@ -109,7 +110,7 @@ export function getQueryTypePath(domainPath: string, contextName: string, queryN
   }
   
   // Convert to kebab-case for file path (e.g., "TodoList" -> "todo-list")
-  const fileName = queryBaseName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const fileName = toKebab(queryBaseName);
   
   return join(domainPath, contextName, 'information', fileName, 'query.ts');
 }

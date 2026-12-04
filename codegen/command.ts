@@ -1,3 +1,4 @@
+import { toKebab } from '../lib/helpers/kebab.js';
 import { printCodegenHelp } from './help';
 import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, readdirSync, statSync } from 'fs';
 import { join, dirname, resolve } from 'path';
@@ -240,7 +241,7 @@ function generateContext(contextName: string, eventSourced: boolean) {
   const domainPath = getDomainPath();
   
   // Convert PascalCase to kebab-case for directory name
-  const kebabCaseName = contextName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const kebabCaseName = toKebab(contextName);
   const targetDir = join(domainPath, kebabCaseName);
   
   // Convert to snake_case for placeholder replacement
@@ -361,10 +362,10 @@ export function generateCommand(contextName: string, commandName: string) {
   }
   
   // Convert to kebab-case for folder name
-  const kebabCaseName = commandShortName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const kebabCaseName = toKebab(commandShortName);
   
   // Context directory in kebab-case
-  const contextKebabCase = contextName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const contextKebabCase = toKebab(contextName);
   const contextDir = join(domainPath, contextKebabCase);
   
   console.log(`Generating command "${fqcn}" in context "${contextName}"...`);
